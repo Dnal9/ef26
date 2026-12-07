@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EF26 · Final Chapter — Éliminatoires</title>
-<meta name="description" content="Tableau final du tournoi eFootball EF26 Final Chapter : barrages, quarts de finale, demi-finales, finale et champion.">
+<title>Winter Cup — Coupes Or et Argent</title>
+<meta name="description" content="Tableaux finaux de la Winter Cup eFootball : Coupe d'Or (8es de finale à la finale) et Coupe d'Argent.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,15 +18,21 @@
 <canvas id="bk-confetti" style="position:fixed;inset:0;pointer-events:none;z-index:40"></canvas>
 <div class="wrap">
 
-  <h2 class="sec"><span class="tick"></span>Tableau final</h2>
-  <p class="hint">Le tableau se remplit tout seul depuis le classement : les 4 premiers entrent en quarts, les équipes classées 5ᵉ à 12ᵉ passent par les barrages (5v12 · 6v11 · 7v10 · 8v9). Le croisement garantit que le mieux classé affronte le barragiste le moins bien classé.</p>
-
+  <h2 class="sec"><span class="tick"></span>🥇 Coupe d'Or</h2>
+  <p class="hint">16 équipes : les 3 premiers de chaque groupe et le meilleur 4ᵉ. Elles sont classées de 1 à 16 (les 1ᵉʳˢ de groupe, puis les 2ᵉˢ, les 3ᵉˢ et le meilleur 4ᵉ ; à égalité : points, différence de buts, buts marqués). Le 1ᵉʳ affronte le 16ᵉ, le 2ᵉ le 15ᵉ… et les deux meilleurs ne peuvent se croiser qu'en finale.</p>
   <div class="card bk-stage">
-    <div class="bk-grid" id="bk-grid"></div>
-    <svg class="bk-svg" id="bk-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="bk-grid" id="bk-grid-or"></div>
+    <svg class="bk-svg" id="bk-svg-or" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
 
-  <p class="hint" style="margin-top:12px">Les vainqueurs de chaque confrontation sont désignés par l'organisateur dans l'espace admin — le chemin doré suit leur progression jusqu'au sacre.</p>
+  <h2 class="sec"><span class="tick"></span>🥈 Coupe d'Argent</h2>
+  <p class="hint">8 équipes : les quatre autres 4ᵉˢ et les 4 meilleurs 5ᵉˢ, classés de 1 à 8 (les 4ᵉˢ d'abord). Quarts 1v8 · 4v5 · 2v7 · 3v6.</p>
+  <div class="card bk-stage bk-silver">
+    <div class="bk-grid" id="bk-grid-ar"></div>
+    <svg class="bk-svg" id="bk-svg-ar" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <p class="hint" style="margin-top:12px">Tant que la phase de groupes n'est pas terminée, les tableaux montrent les qualifiés <b>provisoires</b>. Les vainqueurs de chaque match sont désignés par l'organisateur dans l'espace admin — le chemin doré suit leur progression jusqu'au sacre.</p>
 
 </div>
 

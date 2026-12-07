@@ -1,6 +1,6 @@
 /* ============================================================
-   EF26 — js/pages/admin.js : espace organisateur
-   Équipes (noms + PE) · Scores par match · Éliminatoires · Outils
+   WINTER CUP — js/pages/admin.js : espace organisateur
+   Équipes (noms, PE, groupes) · Scores par match · Coupes · Outils
    ------------------------------------------------------------
    ⚠️ SÉCURITÉ : ce mot de passe vit côté navigateur — il est
    visible dans le code source. Il filtre les curieux, mais la
@@ -11,7 +11,7 @@
   "use strict";
 
   var ADMIN_PW = "ef26";          // ← change-le ici
-  var SESS = "ef26_admin_ok";
+  var SESS = "wc26_admin_ok";
 
   /* ---------- portail de connexion ---------- */
   function gate() {
@@ -48,7 +48,7 @@
   }
 
   function renderTabs() {
-    var T = [["matchs", "⚽ Scores"], ["equipes", "🛡️ Équipes"], ["bracket", "⚔️ Éliminatoires"], ["export", "📤 Export"], ["outils", "⚙️ Outils"]];
+    var T = [["matchs", "⚽ Scores"], ["equipes", "🛡️ Équipes"], ["bracket", "⚔️ Coupes"], ["export", "📤 Export"], ["outils", "⚙️ Outils"]];
     U.$("ad-tabs").innerHTML = T.map(function (t) {
       return '<button class="ad-tab' + (tab === t[0] ? " active" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>";
     }).join("");
@@ -66,11 +66,11 @@
   /* ============ EXPORT ============ */
   function renderExport(host) {
     var items = [
-      ["classement", "🏆", "Classement", "Le tableau complet avec zones et podium"],
-      ["pots", "🎯", "Les 7 pots", "La répartition des 28 équipes par PE"],
+      ["classement", "🏆", "Classements", "Les 5 groupes avec les zones Or / Argent"],
+      ["pots", "🎯", "Les 5 groupes", "La composition des groupes (tirage)"],
       ["stats", "📊", "Statistiques", "Les 8 cartes de records"],
-      ["matchs", "📅", "Calendrier", "Les 7 journées et leurs scores"],
-      ["bracket", "⚔️", "Tableau final", "Barrages, quarts, demies, finale"]
+      ["matchs", "📅", "Calendrier", "Les 5 journées et leurs scores"],
+      ["bracket", "⚔️", "Coupes", "Coupe d'Or et Coupe d'Argent"]
     ];
     host.innerHTML =
       '<p class="hint">Génère une image (PNG, idéale pour WhatsApp) ou un PDF propre — avec titre, date et logo. Le téléchargement part dans tes fichiers ; sur Android tu le retrouves dans « Téléchargements » et tu peux le partager directement.</p>' +
@@ -96,19 +96,21 @@
     var s = Store.get();
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
     var chips = "";
-    for (var j = 1; j <= 7; j++) {
+    for (var j = 1; j <= Logic.NDAYS; j++) {
       var dj = s.matches.filter(function (m) { return m.journee === j; });
       var dd = dj.filter(function (m) { return m.status === "termine"; }).length;
       chips += '<button class="mx-tab' + (day === j ? " active" : "") + '" data-day="' + j + '">J' + j +
         '<span class="n">' + dd + "/" + dj.length + "</span></button>";
     }
-    var list = s.matches.filter(function (m) { return m.journee === day; });
+    var list = s.matches.filter(function (m) { return m.journee === day; })
+      .sort(function (a, b) { return (a.group || "").localeCompare(b.group || "") || a.id - b.id; });
     host.innerHTML =
       '<p class="hint">Saisis les deux scores pour valider un match — vide une case pour le repasser « à venir ». Tout se recalcule partout, en direct.</p>' +
       '<div class="mx-tabs" id="ad-days">' + chips + "</div>" +
       '<div class="ad-mx">' + list.map(function (m) {
         var done = m.status === "termine";
         return '<div class="ad-m" data-mid="' + m.id + '">' +
+          '<span class="ad-grp">' + (m.group || "") + '</span>' +
           '<div class="home">' + C.teamBadge(byId[m.homeId], { size: "sm", link: false }) + "</div>" +
           '<div class="mid">' +
             '<input type="number" min="0" data-side="h" value="' + (m.scoreHome == null ? "" : m.scoreHome) + '">' +
@@ -141,32 +143,45 @@
   /* ============ ÉQUIPES ============ */
   function renderEquipes(host) {
     var s = Store.get();
+    var opts = function (cur) {
+      return Logic.GROUPS.map(function (g) {
+        return '<option value="' + g + '"' + (g === cur ? " selected" : "") + ">" + g + "</option>";
+      }).join("");
+    };
+    var list = s.teams.slice().sort(function (a, b) { return a.group.localeCompare(b.group) || a.pot - b.pot; });
     host.innerHTML =
-      '<p class="hint">Édite les noms et les PE. Les pots affichés sont ceux du tirage actuel : après un changement de PE, va dans <b>Outils → Régénérer le calendrier</b> pour refaire les pots et les matchs.</p>' +
+      '<p class="hint">Édite les noms, les PE, les groupes et les chapeaux. Si tu changes une équipe de groupe, va ensuite dans <b>Outils → Régénérer le calendrier</b> (attention : ça efface les scores).</p>' +
       '<div class="card ad-teams"><div class="scroll-x"><table>' +
-      '<thead><tr><th class="idx">#</th><th class="l">Équipe</th><th>PE</th><th>Pot actuel</th></tr></thead><tbody>' +
-      s.teams.map(function (t, i) {
-        return '<tr><td class="idx">' + (i + 1) + "</td>" +
+      '<thead><tr><th class="idx">Gr.</th><th class="l">Équipe</th><th>PE</th><th>Groupe</th><th>Chapeau</th></tr></thead><tbody>' +
+      list.map(function (t) {
+        return '<tr><td class="idx">' + t.group + "</td>" +
           '<td class="l"><input value="' + U.esc(t.name) + '" data-id="' + t.id + '" data-k="name"></td>' +
           '<td><input class="pe" type="number" min="0" value="' + t.pe + '" data-id="' + t.id + '" data-k="pe"></td>' +
-          '<td class="pot">Pot ' + t.pot + "</td></tr>";
+          '<td><select data-id="' + t.id + '" data-k="group">' + opts(t.group) + "</select></td>" +
+          '<td><input class="pe" type="number" min="1" max="6" value="' + t.pot + '" data-id="' + t.id + '" data-k="pot"></td></tr>';
       }).join("") + "</tbody></table></div></div>";
 
-    host.querySelector("tbody").addEventListener("input", function (e) {
+    var tb = host.querySelector("tbody");
+    function onEdit(e) {
       var inp = e.target; if (!inp.dataset.id) return;
       var t = Store.get().teams.find(function (x) { return x.id === parseInt(inp.dataset.id, 10); });
       if (!t) return;
-      if (inp.dataset.k === "name") t.name = inp.value;
+      var k = inp.dataset.k;
+      if (k === "name") t.name = inp.value;
+      else if (k === "group") t.group = inp.value;
+      else if (k === "pot") t.pot = Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1));
       else t.pe = Math.max(0, parseInt(inp.value, 10) || 0);
       Store.save(false);
-    });
+    }
+    tb.addEventListener("input", onEdit);
+    tb.addEventListener("change", onEdit);
   }
 
-  /* ============ ÉLIMINATOIRES ============ */
+  /* ============ COUPES OR / ARGENT ============ */
   function renderBracket(host) {
     var s = Store.get();
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var bk = Logic.bracket(Logic.computeTable(s.teams, s.matches), s.bracket.winners);
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
     var W = s.bracket.winners;
 
     function slot(key, id, seed) {
@@ -175,31 +190,25 @@
       return '<div class="ad-slot' + (w === id ? " win" : "") + '" data-key="' + key + '" data-id="' + id + '">' +
         '<span class="seed">' + (seed || "") + "</span>" + C.teamBadge(byId[id], { size: "sm", link: false }) + "</div>";
     }
-    function tie(key, pair, seeds) {
-      var w = W[key], decided = w != null && (w === pair[0] || w === pair[1]);
+    function tie(t) {
+      var w = W[t.key], decided = w != null && ((t.pair[0] != null && w === t.pair[0]) || (t.pair[1] != null && w === t.pair[1]));
       return '<div class="ad-tie' + (decided ? " decided" : "") + '">' +
-        (decided ? '<button class="clear" data-clear="' + key + '" title="Annuler">✕</button>' : "") +
-        slot(key, pair[0], seeds[0]) + slot(key, pair[1], seeds[1]) + "</div>";
+        (decided ? '<button class="clear" data-clear="' + t.key + '" title="Annuler">✕</button>' : "") +
+        slot(t.key, t.pair[0], t.seeds[0]) + slot(t.key, t.pair[1], t.seeds[1]) + "</div>";
     }
-    function round(title, inner) {
-      return '<div class="ad-bk-round"><div class="rt">' + title + "</div>" + inner + "</div>";
+    function cup(title, b) {
+      return '<h3 class="ad-cup">' + title + "</h3>" + '<div class="ad-bk">' + b.rounds.map(function (r) {
+        return '<div class="ad-bk-round"><div class="rt">' + r.title + "</div>" + r.ties.map(tie).join("") + "</div>";
+      }).join("") + "</div>";
     }
+    var groupsDone = s.matches.length && s.matches.every(function (m) { return m.status === "termine"; });
 
     host.innerHTML =
-      '<p class="hint">Clique sur une équipe pour la déclarer vainqueur — elle avance automatiquement. ✕ pour annuler une décision.</p>' +
-      '<div class="ad-bk">' +
-      round("Barrages",
-        tie("BA", bk.barrages.BA, ["5", "12"]) + tie("BB", bk.barrages.BB, ["6", "11"]) +
-        tie("BC", bk.barrages.BC, ["7", "10"]) + tie("BD", bk.barrages.BD, ["8", "9"])) +
-      round("Quarts de finale",
-        tie("QF1", bk.quarts.QF1, ["1", ""]) + tie("QF2", bk.quarts.QF2, ["2", ""]) +
-        tie("QF3", bk.quarts.QF3, ["3", ""]) + tie("QF4", bk.quarts.QF4, ["4", ""])) +
-      round("Demi-finales",
-        tie("SF1", bk.demis.SF1, ["", ""]) + tie("SF2", bk.demis.SF2, ["", ""])) +
-      round("Finale", tie("FIN", bk.finale.FIN, ["", ""])) +
-      "</div>";
+      '<p class="hint">Clique sur une équipe pour la déclarer vainqueur — elle avance automatiquement. ✕ pour annuler une décision.' +
+      (groupsDone ? "" : ' <b>La phase de groupes n\'est pas finie : les qualifiés affichés sont provisoires.</b>') + "</p>" +
+      '<div class="ad-cups">' + cup("🥇 Coupe d'Or", bk.or) + cup("🥈 Coupe d'Argent", bk.argent) + "</div>";
 
-    host.querySelector(".ad-bk").addEventListener("click", function (e) {
+    host.querySelector(".ad-cups").addEventListener("click", function (e) {
       var clear = e.target.closest(".clear");
       if (clear) {
         delete Store.get().bracket.winners[clear.dataset.clear];
@@ -217,10 +226,10 @@
     host.innerHTML =
       '<div class="ad-tools" style="display:grid;gap:14px">' +
       '<div class="card ad-warn"><h3>♻️ Régénérer le calendrier</h3>' +
-      '<p>Refait les pots selon les PE actuelles et retire un nouveau calendrier de 84 matchs. <b>Efface tous les scores saisis et les décisions du tableau final.</b></p>' +
+      '<p>Refait le calendrier des 5 groupes (75 matchs) à partir des groupes actuels. <b>Efface tous les scores saisis et les décisions des coupes.</b></p>' +
       '<button class="btn" id="ad-regen">Régénérer</button></div>' +
       '<div class="card ad-warn"><h3>🗑️ Réinitialiser le tournoi</h3>' +
-      '<p>Remet tout à zéro : équipes par défaut, aucun score, tableau vide.</p>' +
+      '<p>Remet tout à zéro : les 30 équipes et le tirage d\'origine, aucun score, coupes vides.</p>' +
       '<button class="btn danger" id="ad-reset">Tout réinitialiser</button></div>' +
       '<div class="card"><h3>🔐 Sécurité</h3>' +
       '<p>Le mot de passe se change en haut de <b>js/pages/admin.js</b> (variable <b>ADMIN_PW</b>). Il est visible dans le code source : c\'est un filtre, pas une vraie protection — celle-ci viendra avec Firebase.</p></div>' +
@@ -229,7 +238,6 @@
     U.$("ad-regen").addEventListener("click", function () {
       if (!confirm("Régénérer le calendrier ?\nTous les scores et le tableau final seront effacés.")) return;
       var s = Store.get();
-      Logic.assignPots(s.teams);
       s.matches = Logic.generateCalendar(s.teams);
       s.bracket.winners = {};
       Store.save(true); U.toast("Calendrier régénéré");
@@ -237,10 +245,7 @@
     U.$("ad-reset").addEventListener("click", function () {
       if (!confirm("Tout réinitialiser ? Cette action est définitive.")) return;
       Store.reset();
-      var s = Store.get();
-      Logic.assignPots(s.teams);
-      s.matches = Logic.generateCalendar(s.teams);
-      Store.save(true); U.toast("Tournoi réinitialisé");
+      U.toast("Tournoi réinitialisé");
       renderSection();
     });
   }

@@ -1,0 +1,74 @@
+/* ============================================================
+   EF26 — css/base.css : reset, layout app, primitives
+   Mobile first · contraste élevé (lisible en plein soleil)
+   ============================================================ */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--bone); background:var(--bg);
+  font-family:var(--ff-body); font-size:var(--fs-body); line-height:1.35;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  padding-top:var(--nav-h);
+  padding-bottom:calc(var(--botnav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+}
+/* fond sobre : pas de motif fatigant, juste une nuance */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 420px at 50% -12%, rgba(255,199,44,.07), transparent 62%),
+    var(--bg);
+}
+a{color:inherit; text-decoration:none}
+img,svg{display:block}
+button{font:inherit}
+
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 14px 40px}
+
+h2.sec{
+  font-family:var(--ff-head); font-weight:600; text-transform:uppercase;
+  letter-spacing:1.5px; font-size:var(--fs-h2);
+  margin:26px 0 6px; display:flex; align-items:center; gap:10px;
+}
+h2.sec .tick{width:8px; height:20px; background:var(--gold); border-radius:3px; display:inline-block}
+.hint{color:var(--muted); font-size:14.5px; margin:0 0 12px}
+
+.card{background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:var(--shadow)}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:var(--radius)}
+
+table{border-collapse:separate; border-spacing:0 6px; width:100%}
+th,td{padding:8px 10px; text-align:center; font-size:15px}
+thead th{
+  font-family:var(--ff-head); font-weight:500; text-transform:uppercase;
+  letter-spacing:1px; font-size:11.5px; color:var(--muted);
+  background:transparent; padding-bottom:4px;
+}
+td.l,th.l{text-align:left}
+
+input,select{
+  background:#161616; border:1px solid var(--line); color:var(--bone);
+  border-radius:10px; font-family:inherit; font-size:16px; padding:10px 12px; width:100%;
+  transition:border-color var(--t);
+}
+input:focus,select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,199,44,.14)}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ---------- skeleton de chargement ---------- */
+.skel{position:relative; overflow:hidden; background:var(--panel-2); border-radius:10px}
+.skel::after{content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+  animation:shimmer 1.2s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+
+/* ---------- DESKTOP : sidebar ---------- */
+@media (min-width:1024px){
+  body{padding-top:0; padding-bottom:40px; padding-left:var(--side-w)}
+  .wrap{padding:0 28px 60px}
+}
+@media (max-width:1023px){
+  h2.sec{font-size:17px; margin-top:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important; transition-duration:.001ms!important}
+}

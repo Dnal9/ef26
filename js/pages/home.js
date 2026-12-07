@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — js/pages/home.js : page Accueil
+   WINTER CUP — js/pages/home.js : page Accueil
    ============================================================ */
 (function () {
   "use strict";
@@ -21,28 +21,26 @@
     var last = Logic.lastResult(s.matches);
     U.$("h-next").innerHTML = next
       ? C.matchCard(next, byId)
-      : '<div class="duo-empty">Phase de championnat terminée — place au tableau final !</div>';
+      : '<div class="duo-empty">Phase de groupes terminée — place aux coupes Or et Argent !</div>';
     U.$("h-last").innerHTML = last
       ? C.matchCard(last, byId)
       : '<div class="duo-empty">Aucun match joué pour l\'instant.</div>';
 
-    /* podium top 3 (ordre visuel : 2 – 1 – 3) */
-    var t3 = sum.top3, medals = ["🥇", "🥈", "🥉"];
-    function pod(i) {
-      if (!t3[i]) return "";
-      return '<div class="pod p' + (i + 1) + '">' +
-        '<div class="medal">' + medals[i] + "</div>" +
-        C.teamBadge(t3[i].team, { size: i === 0 ? "lg" : "" }) +
-        '<div class="pts">' + t3[i].row.pts + ' pts</div>' +
-        '<div class="sub">' + t3[i].row.g + "V · " + t3[i].row.n + "N · " + t3[i].row.p + "D" +
-        (t3[i].row.diff ? " · " + (t3[i].row.diff > 0 ? "+" : "") + t3[i].row.diff : "") + "</div></div>";
-    }
-    U.$("h-podium").innerHTML = pod(1) + pod(0) + pod(2);
+    /* leaders des 5 groupes */
+    var q = Logic.qualification(s.teams, s.matches);
+    U.$("h-leaders").innerHTML = Logic.GROUPS.map(function (g) {
+      var r = q.groups[g][0]; if (!r) return "";
+      return '<div class="ld"><div class="ld-g">Groupe <b>' + g + "</b></div>" +
+        C.teamBadge(byId[r.id]) +
+        '<div class="ld-pts">' + r.pts + ' pts</div>' +
+        '<div class="ld-sub">' + r.g + "V · " + r.n + "N · " + r.p + "D" +
+        (r.diff ? " · " + (r.diff > 0 ? "+" : "") + r.diff : "") + "</div></div>";
+    }).join("");
 
     /* leader + chiffres clés */
     U.$("h-stats").innerHTML =
-      C.statCard({ ico: "👑", lab: "Leader", val: sum.leader.row.pts + " pts", sub: U.esc(sum.leader.team.name), gold: true }) +
-      C.statCard({ cls: "teal", ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de championnat" }) +
+      C.statCard({ ico: "👑", lab: "Meilleur bilan", val: sum.leader.row.pts + " pts", sub: U.esc(sum.leader.team.name), gold: true }) +
+      C.statCard({ cls: "teal", ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes" }) +
       C.statCard({ cls: "green", ico: "⚽", lab: "Buts marqués", val: sum.goals, sub: sum.avgDiff + " but(s) / match" }) +
       C.statCard({ ico: "🔄", lab: "Mise à jour", val: "", sub: U.fmtDateTime(s.meta.updatedAt) });
   }

@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/pages/equipes.css : identité de la page Équipes
+   WINTER CUP — css/pages/equipes.css : identité de la page Équipes
    ============================================================ */
 
 /* ---------- BARRE D'OUTILS ---------- */
@@ -84,3 +84,5 @@
 .eq-head .eq-rank .r.z-b{color:var(--amber)}
 .eq-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px}
 @media (max-width:767px){ .eq-grid{grid-template-columns:1fr} }
+.eq-head .eq-rank .r small{font-family:var(--ff-head); font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase}
+.eq-head .eq-rank .r.z-b{color:var(--z-mid)}

@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — js/components.js : rendus réutilisables (HTML strings)
+   WINTER CUP — js/components.js : rendus réutilisables (HTML strings)
    ============================================================ */
 (function () {
   "use strict";
@@ -85,9 +85,9 @@
         '<span class="' + (hw ? "win" : "") + '">' + m.scoreHome + "</span>" +
         '<span style="color:var(--muted)"> – </span>' +
         '<span class="' + (aw ? "win" : "") + '">' + m.scoreAway + "</span></div>" +
-        '<span class="mc-tag done">Terminé</span>';
+        '<span class="mc-tag done">' + (m.group ? "Gr. " + m.group + " · " : "") + "Terminé</span>";
     } else {
-      mid = '<div class="mc-time">J' + m.journee + "</div>" +
+      mid = '<div class="mc-time">' + (m.group ? "Gr. " + m.group + " · " : "") + "J" + m.journee + "</div>" +
         '<span class="mc-tag next">À venir</span>';
     }
     return '<div class="mc" data-mid="' + m.id + '">' +
@@ -110,7 +110,7 @@
     ["classement.html",    "Classement",  "\u{1F3C6}"],
     ["statistiques.html",  "Stats",       "\u{1F4CA}"],
     ["matchs.html",        "Calendrier",  "\u{1F4C5}"],
-    ["eliminatoires.html", "Matchs",      "\u2694\uFE0F"],
+    ["eliminatoires.html", "Coupes",      "\u2694\uFE0F"],
     ["equipes.html",       "Équipes",     "\u{1F6E1}\uFE0F"]
   ];
   function navbar(active) {
@@ -120,7 +120,7 @@
     var top = document.createElement("nav");
     top.className = "nav";
     top.innerHTML = '<div class="nav-in">' +
-      '<a class="nav-logo" href="index.html"><span class="cup">\u{1F3C6}</span>EF<b>26</b></a>' +
+      '<a class="nav-logo" href="index.html"><span class="cup">\u2744\uFE0F</span>WINTER <b>CUP</b></a>' +
       '<span class="nav-page">' + (current ? current[1] : "") + '</span></div>';
     document.body.prepend(top);
 
@@ -138,12 +138,13 @@
     var side = document.createElement("aside");
     side.className = "sidebar";
     side.innerHTML =
-      '<a class="sb-logo" href="index.html"><span class="cup">\u{1F3C6}</span>EF<b>26</b></a>' +
+      '<a class="sb-logo" href="index.html"><span class="cup">\u2744\uFE0F</span>WINTER <b>CUP</b></a>' +
       LINKS.map(function (l) {
         return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : "") + '>' +
           '<span class="ic">' + l[2] + '</span>' + l[1] + '</a>';
       }).join("") +
-      '<div class="sb-foot">Final Chapter · 28 équipes</div>';
+      '<a class="sb-archive" href="final-chapter/index.html">\u{1F4DC} Archive · Final Chapter</a>' +
+      '<div class="sb-foot">Winter Cup · 3ᵉ édition · 30 équipes</div>';
     document.body.prepend(side);
   }
 
@@ -151,7 +152,7 @@
   function loader(hideDelay) {
     var el = document.createElement("div");
     el.id = "loader";
-    el.innerHTML = '<div class="spinner"></div><div class="lt">EF26 · Final Chapter</div>';
+    el.innerHTML = '<div class="spinner"></div><div class="lt">Winter Cup · 3ᵉ édition</div>';
     document.body.appendChild(el);
     setTimeout(function () { el.classList.add("hide"); }, hideDelay || 450);
   }

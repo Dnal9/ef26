@@ -1,12 +1,12 @@
 /* ============================================================
-   EF26 — css/pages/home.css : identité de la page Accueil
+   WINTER CUP — css/pages/home.css : identité de la page Accueil
    ============================================================ */
 
 /* ---------- HERO ---------- */
 .hero{
   position:relative; margin-top:18px; padding:34px 28px 30px;
   border:1px solid var(--line); border-radius:var(--radius);
-  background:linear-gradient(160deg,#1F1A0C,var(--panel) 60%);
+  background:linear-gradient(160deg,#1A2547,var(--panel) 62%);
   box-shadow:var(--shadow); overflow:hidden;
 }
 .hero::after{
@@ -28,7 +28,7 @@
 .hero-live{margin-left:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:7px;
   font-family:var(--ff-head); text-transform:uppercase; letter-spacing:1px; font-size:12px;
   color:var(--teal); border:1px solid var(--line); border-radius:20px; padding:5px 11px;
-  background:#0c1a14}
+  background:#0E1830}
 .hero-live .pulse{width:8px; height:8px; border-radius:50%; background:var(--teal);
   animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,199,44,.5)}70%{box-shadow:0 0 0 9px rgba(255,199,44,0)}100%{box-shadow:0 0 0 0 rgba(255,199,44,0)}}
@@ -67,3 +67,15 @@
 .qk:active{transform:scale(.97)}
 .quick{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px}
 @media (max-width:480px){ .quick{grid-template-columns:1fr 1fr} }
+
+/* ---------- WINTER CUP : leaders des groupes ---------- */
+.leaders{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px}
+@media (max-width:900px){ .leaders{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.ld{display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px;
+  border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel); text-align:center; min-width:0}
+.ld .tb{justify-content:center; max-width:100%}
+.ld-g{font-family:var(--ff-head); text-transform:uppercase; letter-spacing:2px; font-size:12px; color:var(--muted)}
+.ld-g b{color:var(--gold); font-size:15px}
+.ld-pts{font-family:var(--ff-head); font-weight:700; font-size:20px; color:var(--gold)}
+.ld-sub{font-size:13px; color:var(--muted)}
+.hero-logo img{width:96px; height:auto}

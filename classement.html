@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EF26 · Final Chapter — Classement</title>
-<meta name="description" content="Classement du tournoi eFootball EF26 Final Chapter : positions, points, différence de buts, zones de qualification et podium.">
+<title>Winter Cup — Classement</title>
+<meta name="description" content="Classements des 5 groupes de la Winter Cup eFootball : points, différence de buts, qualification en Coupe d'Or et d'Argent.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,35 +17,32 @@
 <body>
 <div class="wrap">
 
-  <h2 class="sec"><span class="tick"></span>Podium</h2>
-  <div class="podium" id="cl-podium"></div>
-
-  <h2 class="sec"><span class="tick"></span>Classement général</h2>
+  <h2 class="sec"><span class="tick"></span>Phase de groupes</h2>
   <div class="cl-toolbar">
     <div class="cl-search">
       <span class="ic">🔍</span>
       <input id="cl-q" type="search" placeholder="Rechercher une équipe…" autocomplete="off">
     </div>
-    <span class="cl-count" id="cl-count">28 équipes</span>
+    <span class="cl-count" id="cl-count">30 équipes · 5 groupes</span>
     <button class="btn cl-odds-btn" id="cl-odds">🎲 Probabilités de qualification</button>
   </div>
   <p class="hint cl-odds-note" id="cl-odds-note" style="display:none">
-    <b>Estimation</b> par simulation : le site rejoue 3000 fois les matchs restants (pondérés par la PE et les points actuels) et compte la fréquence d'arrivée en quarts (top 4) et en zone de qualification (top 12). Ce n'est pas une certitude — ça s'ajuste à chaque résultat.
+    <b>Estimation</b> par simulation : le site rejoue 2000 fois les matchs restants (pondérés par la PE et les points actuels) et compte la fréquence d'arrivée en Coupe d'Or, puis en Coupe d'Or ou d'Argent. Ce n'est pas une certitude — ça s'ajuste à chaque résultat.
   </p>
 
-  <div class="card cl"><div class="scroll-x">
-    <table>
-      <thead id="cl-head"></thead>
-      <tbody id="cl-body"></tbody>
-    </table>
-  </div></div>
-
   <div class="legend">
-    <span><i class="dot" style="background:var(--green)"></i>1ᵉ–4ᵉ · qualifiés directs en quarts</span>
-    <span><i class="dot" style="background:var(--amber)"></i>5ᵉ–12ᵉ · barrages</span>
-    <span><i class="dot" style="background:var(--dim)"></i>13ᵉ–28ᵉ · éliminés</span>
+    <span><i class="dot" style="background:var(--z-top)"></i>Coupe d'Or · 3 premiers + meilleur 4ᵉ</span>
+    <span><i class="dot" style="background:var(--z-mid)"></i>Coupe d'Argent · autres 4ᵉˢ + 4 meilleurs 5ᵉˢ</span>
+    <span><i class="dot" style="background:var(--z-out)"></i>Éliminé</span>
   </div>
-  <p class="hint" style="margin-top:10px">Astuce : appuie sur le <b>numéro de rang</b> pour surligner ton équipe et la retrouver d'un coup d'œil. Trie en touchant un en-tête de colonne, ou ouvre une fiche en touchant une équipe.</p>
+
+  <div class="cl-groups" id="cl-groups"></div>
+
+  <h2 class="sec"><span class="tick"></span>Course aux places</h2>
+  <p class="hint">Les 4ᵉˢ et les 5ᵉˢ des 5 groupes sont comparés entre eux (points, puis différence de buts, puis buts marqués).</p>
+  <div class="cl-race" id="cl-race"></div>
+
+  <p class="hint" style="margin-top:14px">Astuce : appuie sur le <b>numéro de rang</b> pour surligner ton équipe et la retrouver d'un coup d'œil. Touche une équipe pour ouvrir sa fiche.</p>
 
 </div>
 

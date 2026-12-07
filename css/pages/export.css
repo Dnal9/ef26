@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/pages/export.css : feuilles d'export (PNG/PDF)
+   WINTER CUP — css/pages/export.css : feuilles d'export (PNG/PDF)
    Polices SYSTÈME uniquement (rendu fiable dans html2canvas).
    Aucun SVG dans le contenu (pastilles CSS) pour éviter les plantages.
    ============================================================ */
@@ -9,7 +9,7 @@
   position:fixed; left:-10000px; top:0; z-index:-1;
   background:
     radial-gradient(600px 240px at 50% -10%, rgba(232,178,58,.14), transparent 60%),
-    linear-gradient(180deg,#141311,#0c0c0d);
+    linear-gradient(180deg,#0f1830,#0A1020);
   color:#f2f0ea; font-family:var(--xsys);
   padding:26px 28px 20px; border:1px solid #2a2823; border-radius:16px; box-sizing:border-box;
 }
@@ -82,3 +82,12 @@
 .xb-seed{font-size:10px; font-weight:700; color:#9a968a; min-width:16px}
 .xb-champ{margin-top:6px; text-align:center; font-weight:800; font-size:16px; color:#0c0c0d;
   background:linear-gradient(180deg,#f7da86,#e8b23a); border-radius:9px; padding:12px 8px}
+
+/* ---------- WINTER CUP ---------- */
+.xg-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.xg-box{background:#111a2e; border:1px solid #24324f; border-radius:10px; padding:8px 10px}
+.xg-h{font-weight:800; text-transform:uppercase; letter-spacing:2px; font-size:13px; color:#e8b23a; margin:2px 2px 4px}
+.xg-box .xt td{font-size:14px; padding:6px 6px}
+.xm-row{grid-template-columns:16px 1fr auto 1fr}
+.xm-row .xm-g{font-weight:800; color:#e8b23a; font-size:11px}
+.xb-grid{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:1fr}

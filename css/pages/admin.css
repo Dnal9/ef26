@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/pages/admin.css : identité de l'espace admin
+   WINTER CUP — css/pages/admin.css : identité de l'espace admin
    ============================================================ */
 
 /* ---------- CONNEXION ---------- */
@@ -94,3 +94,14 @@
 .ad-xdesc{font-size:13.5px; color:var(--muted)}
 .ad-xbtns{display:flex; gap:8px}
 .ad-xbtns .btn{flex:1; justify-content:center}
+
+/* ---------- WINTER CUP ---------- */
+.ad-m{grid-template-columns:auto 1fr auto 1fr auto}
+.ad-grp{font-family:var(--ff-head); font-weight:700; font-size:13px; color:var(--gold);
+  width:26px; height:26px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(255,199,44,.10); border:1px solid rgba(255,199,44,.3)}
+.ad-teams select{background:var(--panel-2); color:var(--bone); border:1px solid var(--line-2);
+  border-radius:8px; padding:8px 10px; font:inherit}
+.ad-cup{font-family:var(--ff-head); font-weight:600; text-transform:uppercase; letter-spacing:1.5px;
+  font-size:15px; margin:18px 0 8px}
+@media (max-width:640px){ .ad-m{grid-template-columns:1fr auto 1fr} .ad-m .ad-grp{grid-column:1 / -1; justify-self:center} }

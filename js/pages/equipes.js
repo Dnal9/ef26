@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — js/pages/equipes.js : page Équipes (une fiche par équipe)
+   WINTER CUP — js/pages/equipes.js : page Équipes (une fiche par équipe)
    ============================================================ */
 (function () {
   "use strict";
@@ -30,9 +30,10 @@
       '<span class="sc">à venir</span></div>';
   }
 
-  function cardHTML(t, row, rank, byId, matches) {
-    var zone = Logic.zone(rank);
-    var zlab = zone === "q" ? "Quarts" : zone === "b" ? "Barrage" : "Éliminé";
+  function cardHTML(t, row, rank, byId, matches, q) {
+    var z = Logic.zoneOf(q, t.id);
+    var zone = z === "or" ? "q" : z === "argent" ? "b" : "o";
+    var zlab = Logic.ZONE_LABEL[z];
     var mine = Logic.teamMatches(matches, t.id);
     var played = mine.filter(function (m) { return m.status === "termine"; }).slice(-3).reverse();
     var next = mine.filter(function (m) { return m.status === "a_venir"; }).slice(0, 2);
@@ -47,8 +48,8 @@
       '<div class="eq-head">' + C.logoSVG(t, 40) +
         '<span class="eq-id"><span class="tb-name">' + U.esc(t.name) + "</span>" +
         '<span class="eq-tag">' + C.teamTag(t) + "</span></span>" +
-        '<span class="eq-rank"><div class="r z-' + zone + '">' + (rank + 1) + "ᵉ</div>" +
-        '<div class="pot">Pot ' + t.pot + " · " + zlab + "</div></span></div>" +
+        '<span class="eq-rank"><div class="r z-' + zone + '">' + (rank + 1) + "ᵉ <small>gr. " + t.group + "</small></div>" +
+        '<div class="pot">Chapeau ' + t.pot + " · " + zlab + "</div></span></div>" +
       '<div class="eq-stats">' +
         '<div><div class="v gold">' + row.pts + '</div><div class="k">Pts</div></div>' +
         '<div><div class="v">' + row.g + "-" + row.n + "-" + row.p + '</div><div class="k">V-N-D</div></div>' +
@@ -61,15 +62,17 @@
                        : '<div class="eq-empty-row">Aucun match joué pour l\'instant.</div>') + "</div>" +
       '<div class="eq-sec"><div class="t">Prochains matchs</div>' +
         (next.length ? next.map(function (m) { return rowHTML(m, t, byId); }).join("")
-                     : '<div class="eq-empty-row">Phase de championnat terminée.</div>') + "</div>" +
+                     : '<div class="eq-empty-row">Phase de groupes terminée.</div>') + "</div>" +
       "</article>";
   }
 
   function render(s) {
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var ranked = Logic.sortTable(Logic.computeTable(s.teams, s.matches));
+    var q = Logic.qualification(s.teams, s.matches);
+    var ranked = [];
+    Logic.GROUPS.forEach(function (g) { ranked = ranked.concat(q.groups[g]); });
     var rankOf = {}, rowOf = {};
-    ranked.forEach(function (r, i) { rankOf[r.id] = i; rowOf[r.id] = r; });
+    ranked.forEach(function (r) { rankOf[r.id] = q.pos[r.id]; rowOf[r.id] = r; });
 
     /* cartes dans l'ordre du classement */
     var list = ranked
@@ -77,9 +80,9 @@
       .filter(function (t) { return !query || t.name.toLowerCase().indexOf(query) !== -1; });
 
     U.$("eq-grid").innerHTML = list.map(function (t) {
-      return cardHTML(t, rowOf[t.id], rankOf[t.id], byId, s.matches);
+      return cardHTML(t, rowOf[t.id], rankOf[t.id], byId, s.matches, q);
     }).join("");
-    U.$("eq-count").textContent = query ? list.length + " / 28 équipes" : "28 équipes";
+    U.$("eq-count").textContent = query ? list.length + " / 30 équipes" : "30 équipes";
   }
 
   U.$("eq-q").addEventListener("input", function (e) {

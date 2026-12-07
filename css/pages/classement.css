@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/pages/classement.css
+   WINTER CUP — css/pages/classement.css
    Lignes-cartes (pas un tableur) · Mobile first
    Mobile : #, Logo, Nom(~45%), MJ, Diff, Pts
    Desktop : + V, N, D, BP:BC, Forme
@@ -50,9 +50,9 @@
   border-right:1px solid var(--line);
   border-radius:0 var(--radius-sm) var(--radius-sm) 0;
 }
-.cl tbody tr:active{transform:scale(.995); background:#242424}
+.cl tbody tr:active{transform:scale(.995); background:var(--hover)}
 @media (hover:hover){
-  .cl tbody tr:hover{background:#242424; box-shadow:var(--shadow)}
+  .cl tbody tr:hover{background:var(--hover); box-shadow:var(--shadow)}
 }
 
 /* barre de zone (or / orange / rouge) */
@@ -140,3 +140,44 @@
   .cl tbody tr td{height:60px}
   .cl td.team .tb-logo{width:34px !important; height:34px !important}
 }
+
+/* ============================================================
+   WINTER CUP — 5 groupes + course aux places
+   ============================================================ */
+.cl-groups{display:grid; gap:18px; margin-top:6px}
+.cl-group{padding:14px 12px 6px}
+.cl-group-head{display:flex; align-items:center; gap:10px; margin:0 4px 2px}
+.cl-group-head .gl{font-family:var(--ff-disp); font-size:30px; line-height:1; color:var(--gold);
+  width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+  background:rgba(255,199,44,.10); border:1px solid rgba(255,199,44,.35)}
+.cl-group-head .gt{font-family:var(--ff-head); font-weight:600; text-transform:uppercase;
+  letter-spacing:1.5px; font-size:16px}
+.cl-group-head .gs{font-size:13px; color:var(--muted)}
+.cl-group-head .gp{margin-left:auto; font-family:var(--ff-head); font-size:12px; letter-spacing:1px;
+  color:var(--muted); text-transform:uppercase}
+.cl-group .cl thead th{cursor:default}
+
+.cl .zone-or td:first-child::before{background:var(--z-top)}
+.cl .zone-ar td:first-child::before{background:var(--z-mid)}
+.cl .zone-out td:first-child::before{background:var(--z-out); opacity:.7}
+.cl .zone-out{opacity:.78}
+.cl tbody tr.hide{display:none}
+
+.cl-race{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px}
+@media (max-width:820px){ .cl-race{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:480px){ .race-row .nums{display:none} .race-row{gap:7px} }
+.cl-race .card{padding:14px}
+.cl-race h3{margin:0 0 8px; font-family:var(--ff-head); font-weight:600; text-transform:uppercase;
+  letter-spacing:1.2px; font-size:14px; color:var(--muted)}
+.race-row{display:flex; align-items:center; gap:10px; padding:8px 8px; border-radius:10px;
+  border:1px solid var(--line); margin-bottom:6px; background:var(--panel-2)}
+.race-row .rk{font-family:var(--ff-head); font-weight:700; width:22px; text-align:center}
+.race-row .grp{font-family:var(--ff-head); font-size:12px; color:var(--muted); width:30px}
+.race-row .tb{flex:1; min-width:0; overflow:hidden}
+.race-row .nums{font-family:var(--ff-head); font-size:13px; color:var(--muted); white-space:nowrap}
+.race-row .pts{font-family:var(--ff-head); font-weight:700; color:var(--gold); font-size:17px; width:30px; text-align:right}
+.race-row .zt{font-family:var(--ff-head); font-size:11px; letter-spacing:1px; text-transform:uppercase;
+  padding:3px 8px; border-radius:20px; white-space:nowrap}
+.race-row.or{border-color:rgba(255,199,44,.45)} .race-row.or .zt{background:rgba(255,199,44,.14); color:var(--gold)}
+.race-row.argent .zt{background:var(--silver-bg); color:var(--z-mid)}
+.race-row.out{opacity:.7} .race-row.out .zt{background:rgba(255,69,58,.14); color:var(--red)}

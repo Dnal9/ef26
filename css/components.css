@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/components.css
+   WINTER CUP — css/components.css
    Navigation (topbar + bottom nav mobile / sidebar desktop),
    boutons, badges, cartes match, cartes stats, podium, toast.
    ============================================================ */
@@ -67,9 +67,11 @@
     letter-spacing:1px; text-transform:uppercase; transition:all var(--t);
   }
   .sidebar a .ic{font-size:18px; width:22px; text-align:center}
-  .sidebar a:hover{background:#232323; color:var(--bone)}
+  .sidebar a:hover{background:var(--hover); color:var(--bone)}
   .sidebar a.active{background:rgba(255,199,44,.12); color:var(--gold)}
   .sidebar a.active .ic{transform:scale(1.08)}
+  .sidebar a.sb-archive{margin-top:auto; font-size:12.5px; color:var(--dim); padding:10px 14px}
+  .sidebar a.sb-archive + .sb-foot{margin-top:0}
   .sidebar .sb-foot{margin-top:auto; padding:12px 14px; font-size:12px; color:var(--dim);
     border-top:1px solid var(--line)}
 }
@@ -82,7 +84,7 @@
   transition:all var(--t); display:inline-flex; align-items:center; gap:8px;
   min-height:44px;
 }
-.btn:hover{border-color:var(--gold); background:#232323}
+.btn:hover{border-color:var(--gold); background:var(--hover)}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--gold); color:#121212; border:none; font-weight:600}
 .btn.primary:hover{background:var(--gold-lt)}
@@ -107,7 +109,7 @@ a.tb:active .tb-name{color:var(--gold)}
   padding:14px 12px; border:1px solid var(--line); border-radius:var(--radius-sm);
   background:var(--panel); transition:all var(--t); min-height:64px;
 }
-.mc:active{background:#232323}
+.mc:active{background:var(--hover)}
 .mc .mc-home{justify-self:end; text-align:right; min-width:0}
 .mc .mc-home .tb{flex-direction:row-reverse}
 .mc .mc-away{justify-self:start; min-width:0}

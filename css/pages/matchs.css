@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — css/pages/matchs.css : identité de la page Matchs
+   WINTER CUP — css/pages/matchs.css : identité de la page Matchs
    ============================================================ */
 
 /* ---------- RÉSUMÉ ---------- */
@@ -66,3 +66,4 @@
 .mx-bar i{background:var(--gold)}
 .mx-list{gap:8px}
 @media (max-width:767px){ .mx-list{grid-template-columns:1fr} }
+.mx-sep{flex-basis:100%; height:0}

@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — js/store.js  (VERSION FIREBASE — temps réel partagé)
+   WINTER CUP — js/store.js  (VERSION FIREBASE — temps réel partagé)
    Même contrat que la version locale : get / save / onChange /
    reset / init. Aucune autre page à modifier.
 
@@ -20,26 +20,38 @@
     appId: "1:864805970242:web:122d8106728058828628db"
   };
 
-  var CACHE = "ef26_cache";      // copie locale pour affichage immediat
-  var PATH = "tournament";       // noeud racine dans la base
+  var CACHE = "wc26_cache";      // copie locale pour affichage immediat
+  var PATH = "wintercup";        // noeud racine (le Final Chapter reste dans "tournament")
+  var NTEAMS = 30;
   var state = null;
   var listeners = [];
   var db = null;                 // reference Firebase (null tant que le SDK n'est pas la)
   var ready = false;             // 1re valeur recue du serveur ?
   var applyingRemote = false;    // evite de re-ecrire ce qu'on vient de recevoir
 
-  /* ---------- schema par defaut ---------- */
+  /* ---------- schema par defaut : les 30 équipes et le tirage ----------
+     [nom, PE, chapeau, groupe]                                         */
+  var WC_TEAMS = [
+    ["Daniel", 3226, 1, "A"], ["Joseph", 3289, 2, "A"], ["Chris", 3266, 3, "A"],
+    ["Manuelo", 3245, 4, "A"], ["DG", 3220, 5, "A"], ["Marcus R", 3175, 6, "A"],
+    ["bedodo", 3360, 1, "B"], ["Nath_Mn", 3288, 2, "B"], ["kbl", 3266, 3, "B"],
+    ["samuel", 3236, 4, "B"], ["Poutine (CR7)", 3230, 5, "B"], ["Katsuki", 3129, 6, "B"],
+    ["Forlvne", 3266, 1, "C"], ["olgann", 3279, 2, "C"], ["Marc", 3256, 3, "C"],
+    ["jeremy", 3241, 4, "C"], ["José OB", 3179, 5, "C"], ["malick", 3000, 6, "C"],
+    ["Nell", 3291, 1, "D"], ["SS", 3285, 2, "D"], ["teddreyan", 3270, 3, "D"],
+    ["ETK", 3233, 4, "D"], ["aurel", 3230, 5, "D"], ["percy", 3089, 6, "D"],
+    ["Karl E", 3280, 1, "E"], ["hann", 3301, 2, "E"], ["Alvaroh", 3277, 3, "E"],
+    ["jesse", 3247, 4, "E"], ["christ", 3225, 5, "E"], ["Ibrahim", 3135, 6, "E"]
+  ];
+
   function defaultState() {
-    var teams = [];
-    for (var i = 0; i < 28; i++) {
-      teams.push({
-        id: i, name: "Equipe " + (i + 1), logo: "",
-        pe: 3000, pot: Math.floor(i / 4) + 1
-      });
-    }
+    var teams = WC_TEAMS.map(function (t, i) {
+      return { id: i, name: t[0], logo: "", pe: t[1], pot: t[2], group: t[3] };
+    });
+    var matches = (window.Logic && Logic.generateCalendar) ? Logic.generateCalendar(teams) : [];
     return {
-      teams: teams, matches: [], bracket: { winners: {} },
-      meta: { updatedAt: 0, name: "EF26 - Final Chapter" }
+      teams: teams, matches: matches, bracket: { winners: {} },
+      meta: { updatedAt: 0, name: "Winter Cup", edition: 3 }
     };
   }
 
@@ -47,7 +59,7 @@
   function readCache() {
     try {
       var v = localStorage.getItem(CACHE);
-      if (v) { var s = JSON.parse(v); if (s && s.teams && s.teams.length === 28) return s; }
+      if (v) { var s = JSON.parse(v); if (s && s.teams && s.teams.length === NTEAMS) return s; }
     } catch (e) {}
     return null;
   }
@@ -58,9 +70,11 @@
     if (!s || typeof s !== "object") return defaultState();
     if (!Array.isArray(s.teams)) s.teams = defaultState().teams;
     if (!Array.isArray(s.matches)) s.matches = [];
+    s.teams = s.teams.filter(Boolean);
+    s.matches = s.matches.filter(Boolean);
     if (!s.bracket) s.bracket = { winners: {} };
     if (!s.bracket.winners) s.bracket.winners = {};
-    if (!s.meta) s.meta = { updatedAt: 0, name: "EF26 - Final Chapter" };
+    if (!s.meta) s.meta = { updatedAt: 0, name: "Winter Cup", edition: 3 };
     return s;
   }
 
@@ -93,7 +107,7 @@
 
     // 2) branchement Firebase (si le SDK est charge)
     if (typeof firebase === "undefined" || !firebase.initializeApp) {
-      console.warn("[EF26] SDK Firebase absent - mode hors-ligne (cache local).");
+      console.warn("[Winter Cup] SDK Firebase absent - mode hors-ligne (cache local).");
       return;
     }
     try {
@@ -115,10 +129,10 @@
         ready = true;
         emit();
       }, function (err) {
-        console.warn("[EF26] Lecture Firebase impossible :", err && err.message);
+        console.warn("[Winter Cup] Lecture Firebase impossible :", err && err.message);
       });
     } catch (e) {
-      console.warn("[EF26] Firebase non initialise :", e && e.message);
+      console.warn("[Winter Cup] Firebase non initialise :", e && e.message);
     }
   }
 

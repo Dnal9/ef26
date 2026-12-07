@@ -1,5 +1,5 @@
 /* ============================================================
-   EF26 — js/pages/stats.js : page Statistiques (dashboard)
+   WINTER CUP — js/pages/stats.js : page Statistiques (dashboard)
    8 cartes + 2 graphiques canvas maison (aucune dépendance).
    ============================================================ */
 (function () {
@@ -26,13 +26,13 @@
     var badge = function (o) { return C.teamBadge(o.team, { size: "sm" }); };
 
     U.$("st-cards").innerHTML =
-      C.statCard({ ico: "👑", lab: "Leader", val: sum.leader.row.pts + " pts", sub: badge(sum.leader), gold: true }) +
+      C.statCard({ ico: "👑", lab: "Meilleur bilan", val: sum.leader.row.pts + " pts", sub: badge(sum.leader), gold: true }) +
       C.statCard({ cls: "teal", ico: "⚔️", lab: "Meilleure attaque", val: sum.attack.row.bp + " buts", sub: badge(sum.attack) }) +
       C.statCard({ cls: "green", ico: "🛡️", lab: "Meilleure défense", val: sum.defense.row.bc + " encaissés", sub: badge(sum.defense) }) +
       C.statCard({ ico: "🔥", lab: "Plus de victoires", val: sum.mostWins.row.g, sub: badge(sum.mostWins), gold: true }) +
       C.statCard({ cls: "teal", ico: "🥶", lab: "Plus de défaites", val: sum.mostLoss.row.p, sub: badge(sum.mostLoss) }) +
       C.statCard({ cls: "green", ico: "⚽", lab: "Total de buts", val: sum.goals, sub: "toutes journées" }) +
-      C.statCard({ ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de championnat", gold: true }) +
+      C.statCard({ ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes", gold: true }) +
       C.statCard({ cls: "teal", ico: "📈", lab: "Buts par match", val: sum.avgDiff, sub: "moyenne du tournoi" });
   }
 
@@ -95,15 +95,16 @@
   /* graphe 2 : buts par journée (barres verticales) */
   function chartGoals(s) {
     var cv = U.$("ch-goals"); var p = prep(cv), ctx = p.ctx;
-    var goals = [0,0,0,0,0,0,0], counts = [0,0,0,0,0,0,0];
+    var ND = Logic.NDAYS, goals = [], counts = [];
+    for (var z = 0; z < ND; z++) { goals.push(0); counts.push(0); }
     s.matches.forEach(function (m) {
-      if (m.status !== "termine") return;
+      if (m.status !== "termine" || !(m.journee >= 1 && m.journee <= ND)) return;
       goals[m.journee - 1] += m.scoreHome + m.scoreAway;
       counts[m.journee - 1]++;
     });
     var max = Math.max(5, Math.max.apply(null, goals));
     var padL = 34, padB = 30, padT = 12;
-    var iw = (p.w - padL - 16) / 7;
+    var iw = (p.w - padL - 16) / ND;
 
     /* grille + axe Y */
     ctx.font = CH.fontS; ctx.textAlign = "right"; ctx.textBaseline = "middle";
@@ -116,7 +117,7 @@
       ctx.fillStyle = CH.label; ctx.fillText(String(v), padL - 8, y);
     }
 
-    for (var j = 0; j < 7; j++) {
+    for (var j = 0; j < ND; j++) {
       var bw = Math.min(40, iw * 0.55);
       var x = padL + iw * j + (iw - bw) / 2;
       var bh = (p.h - padB - padT) * (goals[j] / max);

@@ -1,20 +1,20 @@
 /* ============================================================
-   EF26 — css/tokens.css · Design system "App Android e-sport"
+   WINTER CUP — css/tokens.css · Design system (thème hiver : nuit, or, glace)
    ============================================================ */
 :root{
   /* --- Surfaces --- */
-  --bg:        #121212;
-  --bg-2:      #171717;
-  --panel:     #1C1C1C;
-  --panel-2:   #202020;
-  --line:      #2A2A2A;
-  --line-2:    #363636;
-  --glass:     rgba(28,28,28,.72);
+  --bg:        #0A1020;
+  --bg-2:      #0D1428;
+  --panel:     #121B30;
+  --panel-2:   #16213A;
+  --line:      #22304D;
+  --line-2:    #2E3E60;
+  --glass:     rgba(18,27,48,.75);
 
   /* --- Texte --- */
   --bone:      #FFFFFF;
-  --muted:     #B8B8B8;
-  --dim:       #7A7A7A;
+  --muted:     #AEB9CC;
+  --dim:       #7686A0;
 
   /* --- Accents --- */
   --gold:      #FFC72C;
@@ -24,15 +24,18 @@
   --bronze:    #D48B42;
   --green:     #34C759;
   --red:       #FF453A;
-  --teal:      #C8CDD2;
+  --teal:      #BFE0FF;   /* glace */
+  --ice:       #BFE0FF;
+  --hover:     #1B2742;
 
   /* --- Zones de qualification --- */
-  --z-top:     #FFC72C;   /* 1–4  */
-  --z-mid:     #FF9F0A;   /* 5–12 */
-  --z-out:     #FF453A;   /* 13+  */
+  --z-top:     #FFC72C;   /* Coupe d'Or     */
+  --z-mid:     #C8D3E0;   /* Coupe d'Argent */
+  --z-out:     #FF453A;   /* éliminé        */
   --green-bg:  #16331F;
   --amber-bg:  #33280C;
-  --dim-bg:    #242424;
+  --dim-bg:    #1C2740;
+  --silver-bg: #222E45;
   --amber:     #FF9F0A;
 
   /* --- Typographie --- */
