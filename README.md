@@ -29,22 +29,25 @@ puis une **Coupe d'Or** et une **Coupe d'Argent**. Données en temps réel via F
 
 - La Winter Cup est stockée dans le nœud **`wintercup`**.
 - Le Final Chapter reste intact dans le nœud **`tournament`** (lu par `final-chapter/`).
-- Au premier chargement, si `wintercup` est vide, le site y écrit automatiquement
-  les 30 équipes, le tirage et le calendrier (définis dans `js/store.js`, `WC_TEAMS`).
+- Au premier chargement, si `wintercup` est vide, le site y écrit les 30 équipes et
+  leurs chapeaux (`js/store.js`, `WC_TEAMS`) — **sans groupes** : le tirage se fait dans l'admin.
 
 ## Admin
 
+- **Tirage** — tirage au sort **unique** : une équipe de chaque chapeau par groupe (hasard
+  `crypto`). Il génère les groupes et le calendrier, puis les **verrouille**.
+  Seule la **réinitialisation complète** (Outils, confirmation « RESET ») permet de recommencer ;
+  elle garde les 30 équipes (noms, PE, chapeaux).
 - **Scores** — saisis les deux scores d'un match pour le valider.
-- **Équipes** — noms, PE, groupe, chapeau. Après un changement de groupe :
-  **Outils → Régénérer le calendrier** (efface les scores).
+- **Équipes** — noms et PE ; chapeaux modifiables seulement avant le tirage.
 - **Coupes** — clique le vainqueur de chaque match, ✕ pour annuler.
 - **Export** — PNG / PDF des classements, groupes, calendrier, stats et coupes.
 
 ## Structure
 
 ```
-css/  tokens.css (thème) · base.css · components.css · pages/*.css
-js/   store.js (données) · logic.js (calculs purs) · components.js · utils.js · export.js · pages/*.js
+css/  tokens.css · base.css · components.css · pages/*.css · theme.css (refonte, chargée en dernier)
+js/   store.js (données) · logic.js (calculs purs) · components.js · icons.js (SVG) · utils.js · export.js · pages/*.js
 assets/  logo-wintercup.svg, favicon.svg
 final-chapter/  copie figée de l'ancien site (archive)
 ```

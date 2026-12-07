@@ -14,6 +14,52 @@
   var GROUPS = ["A", "B", "C", "D", "E"];
   var NDAYS = 5;
 
+  /* ---------- hasard fiable (crypto si dispo) ---------- */
+  function rand() {
+    try {
+      var c = (typeof crypto !== "undefined" && crypto.getRandomValues) ? crypto : null;
+      if (c) { var a = new Uint32Array(1); c.getRandomValues(a); return a[0] / 4294967296; }
+    } catch (e) {}
+    return Math.random();
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1)), tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  /* ---------- tirage au sort : 1 équipe de chaque chapeau par groupe ----------
+     Modifie les équipes (champ group) et renvoie l'ordre de tirage
+     [{pot, teamId, group}] pour l'animation de révélation.              */
+  function drawGroups(teams) {
+    var order = [];
+    var pots = {};
+    teams.forEach(function (t) { (pots[t.pot] = pots[t.pot] || []).push(t); });
+    Object.keys(pots).map(Number).sort(function (a, b) { return a - b; }).forEach(function (p) {
+      var list = shuffle(pots[p]);
+      var groups = shuffle(GROUPS);
+      list.forEach(function (t, i) {
+        t.group = groups[i % GROUPS.length];
+        order.push({ pot: p, teamId: t.id, group: t.group });
+      });
+    });
+    return order;
+  }
+
+  /* chapeaux valides pour un tirage : 6 chapeaux de 5 */
+  function checkPots(teams) {
+    var c = {};
+    teams.forEach(function (t) { c[t.pot] = (c[t.pot] || 0) + 1; });
+    var bad = Object.keys(c).filter(function (p) { return c[p] !== GROUPS.length; });
+    return { ok: bad.length === 0 && teams.length === GROUPS.length * 6, counts: c };
+  }
+
+  function isDrawn(s) {
+    return !!(s && s.meta && s.meta.drawn && s.teams.every(function (t) { return !!t.group; }));
+  }
+
   /* ---------- calendrier : méthode du cercle dans chaque groupe ----------
      6 équipes → 5 journées de 3 matchs. Déterministe (aucun hasard) :
      tout le monde obtient le même calendrier.                         */
@@ -257,6 +303,7 @@
 
   window.Logic = {
     GROUPS: GROUPS, NDAYS: NDAYS, ZONE_LABEL: ZONE_LABEL,
+    drawGroups: drawGroups, checkPots: checkPots, isDrawn: isDrawn,
     generateCalendar: generateCalendar,
     computeTable: computeTable, sortTable: sortTable,
     groupTables: groupTables, qualification: qualification, zoneOf: zoneOf,

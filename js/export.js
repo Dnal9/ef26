@@ -54,6 +54,15 @@
   }
 
   function viewPots(s) {
+    if (!Logic.isDrawn(s)) {
+      var pc = [1, 2, 3, 4, 5, 6].map(function (p) {
+        return '<div class="xp-col"><div class="xp-h">Chapeau ' + p + '</div>' +
+          s.teams.filter(function (t) { return t.pot === p; }).sort(function (a, b) { return b.pe - a.pe; }).map(function (t) {
+            return '<div class="xp-row">' + exBadge(t, 20) + '<span class="xp-n">' + esc(t.name) + '</span><span class="xp-pe">' + t.pe + '</span></div>';
+          }).join("") + '</div>';
+      }).join("");
+      return '<div class="xp-grid" style="grid-template-columns:repeat(6,1fr)">' + pc + '</div>';
+    }
     var cols = Logic.GROUPS.map(function (g) {
       var items = s.teams.filter(function (t) { return t.group === g; })
         .sort(function (a, b) { return a.pot - b.pot; }).map(function (t) {
@@ -74,14 +83,14 @@
         '<div class="xs-sub">' + esc(sub) + '</div></div>';
     }
     return '<div class="xs-grid">' +
-      card("👑", "Meilleur bilan", sum.leader.row.pts + " pts", sum.leader.team.name) +
-      card("⚔️", "Meilleure attaque", sum.attack.row.bp + " buts", sum.attack.team.name) +
-      card("🛡️", "Meilleure défense", sum.defense.row.bc + " enc.", sum.defense.team.name) +
-      card("🔥", "Plus de victoires", sum.mostWins.row.g, sum.mostWins.team.name) +
-      card("🥶", "Plus de défaites", sum.mostLoss.row.p, sum.mostLoss.team.name) +
-      card("⚽", "Total de buts", sum.goals, "toutes journées") +
-      card("📅", "Matchs joués", sum.played + " / " + sum.totalMatches, "phase de groupes") +
-      card("📈", "Buts / match", sum.avgDiff, "moyenne") +
+      card(I("crown"), "Meilleur bilan", sum.leader.row.pts + " pts", sum.leader.team.name) +
+      card(I("swords"), "Meilleure attaque", sum.attack.row.bp + " buts", sum.attack.team.name) +
+      card(I("shield"), "Meilleure défense", sum.defense.row.bc + " enc.", sum.defense.team.name) +
+      card(I("flame"), "Plus de victoires", sum.mostWins.row.g, sum.mostWins.team.name) +
+      card(I("down"), "Plus de défaites", sum.mostLoss.row.p, sum.mostLoss.team.name) +
+      card(I("ball"), "Total de buts", sum.goals, "toutes journées") +
+      card(I("calendar"), "Matchs joués", sum.played + " / " + sum.totalMatches, "phase de groupes") +
+      card(I("up"), "Buts / match", sum.avgDiff, "moyenne") +
       '</div>';
   }
 
@@ -125,7 +134,7 @@
             (last ? '<div class="xb-champ">' + icon + ' ' + nm(b.champion) + '</div>' : "") + '</div>';
         }).join("") + '</div>';
     }
-    return cup("Coupe d\'Or", bk.or, "🏆") + '<div style="height:18px"></div>' + cup("Coupe d\'Argent", bk.argent, "🥈");
+    return cup("Coupe d\'Or", bk.or, I("trophy", 16)) + '<div style="height:18px"></div>' + cup("Coupe d\'Argent", bk.argent, I("medal", 16));
   }
 
   var VIEWS = {

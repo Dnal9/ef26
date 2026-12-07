@@ -185,3 +185,18 @@ a.tb:active .tb-name{color:var(--gold)}
 .pod.p1 .pts{font-size:33px}
 .pod.p2{border-color:rgba(200,205,210,.4)}
 .pod.p3{border-color:rgba(212,139,66,.4)}
+
+/* ================= AVANT LE TIRAGE ================= */
+.draw-wait{display:flex; align-items:center; gap:14px; padding:16px 18px; margin:6px 0 14px;
+  border:1px dashed rgba(255,199,44,.45); border-radius:var(--radius); background:rgba(255,199,44,.06)}
+.draw-wait .dw-ico{font-size:28px}
+.draw-wait .dw-t{font-family:var(--ff-head); font-weight:600; text-transform:uppercase; letter-spacing:1.5px; color:var(--gold)}
+.draw-wait .dw-s{font-size:14.5px; color:var(--muted)}
+.pots-board{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px}
+.pb-col{border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel); overflow:hidden}
+.pb-h{font-family:var(--ff-head); font-weight:600; text-transform:uppercase; letter-spacing:1.5px; font-size:12.5px;
+  padding:9px 12px; color:var(--gold); border-bottom:1px solid var(--line); background:rgba(255,199,44,.06)}
+.pb-row{display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--line)}
+.pb-row:last-child{border-bottom:none}
+.pb-row .tb{flex:1; min-width:0}
+.pb-pe{font-family:var(--ff-head); font-size:12.5px; color:var(--muted)}

@@ -96,6 +96,22 @@
       '<div class="mc-away">' + teamBadge(a, { size: opts.small ? "sm" : "", link: opts.link }) + "</div></div>";
   }
 
+  /* ---------- Avant le tirage : les 6 chapeaux ---------- */
+  function potsBoard(teams, opts) {
+    opts = opts || {};
+    var pots = {};
+    teams.forEach(function (t) { (pots[t.pot] = pots[t.pot] || []).push(t); });
+    var head = opts.noHead ? "" :
+      '<div class="draw-wait"><span class="dw-ico">' + I("dice", 28) + '</span><div><div class="dw-t">Tirage au sort à venir</div>' +
+      '<div class="dw-s">Les 5 groupes seront tirés une seule fois par l\'organisateur : une équipe de chaque chapeau par groupe.</div></div></div>';
+    return head + '<div class="pots-board">' + Object.keys(pots).sort().map(function (p) {
+      return '<div class="pb-col"><div class="pb-h">Chapeau ' + p + '</div>' +
+        pots[p].slice().sort(function (a, b) { return b.pe - a.pe; }).map(function (t) {
+          return '<div class="pb-row">' + teamBadge(t, { size: "sm" }) + '<span class="pb-pe">' + t.pe + "</span></div>";
+        }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+
   /* ---------- StatCard ---------- */
   function statCard(o) { // {cls, ico, lab, val, sub, gold}
     return '<div class="stat ' + (o.cls || "") + '"><div class="ico">' + (o.ico || "") + "</div>" +
@@ -106,12 +122,12 @@
 
   /* ---------- NAVIGATION : topbar + bottom nav (mobile) / sidebar (desktop) ---------- */
   var LINKS = [
-    ["index.html",         "Accueil",     "\u{1F3E0}"],
-    ["classement.html",    "Classement",  "\u{1F3C6}"],
-    ["statistiques.html",  "Stats",       "\u{1F4CA}"],
-    ["matchs.html",        "Calendrier",  "\u{1F4C5}"],
-    ["eliminatoires.html", "Coupes",      "\u2694\uFE0F"],
-    ["equipes.html",       "Équipes",     "\u{1F6E1}\uFE0F"]
+    ["index.html",         "Accueil",     "home"],
+    ["classement.html",    "Groupes",     "grid"],
+    ["matchs.html",        "Calendrier",  "calendar"],
+    ["eliminatoires.html", "Coupes",      "trophy"],
+    ["statistiques.html",  "Stats",       "chart"],
+    ["equipes.html",       "Équipes",     "shield"]
   ];
   function navbar(active) {
     var current = LINKS.filter(function (l) { return l[0] === active; })[0];
@@ -120,7 +136,7 @@
     var top = document.createElement("nav");
     top.className = "nav";
     top.innerHTML = '<div class="nav-in">' +
-      '<a class="nav-logo" href="index.html"><span class="cup">\u2744\uFE0F</span>WINTER <b>CUP</b></a>' +
+      '<a class="nav-logo" href="index.html"><img class="cup" src="assets/logo-wintercup.svg" width="26" height="30" alt="">WINTER <b>CUP</b></a>' +
       '<span class="nav-page">' + (current ? current[1] : "") + '</span></div>';
     document.body.prepend(top);
 
@@ -130,7 +146,7 @@
     bot.setAttribute("aria-label", "Navigation principale");
     bot.innerHTML = LINKS.map(function (l) {
       return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : "") + '>' +
-        '<span class="ic">' + l[2] + '</span><span class="lb">' + l[1] + '</span></a>';
+        '<span class="ic">' + I(l[2], 22) + '</span><span class="lb">' + l[1] + '</span></a>';
     }).join("");
     document.body.appendChild(bot);
 
@@ -138,12 +154,12 @@
     var side = document.createElement("aside");
     side.className = "sidebar";
     side.innerHTML =
-      '<a class="sb-logo" href="index.html"><span class="cup">\u2744\uFE0F</span>WINTER <b>CUP</b></a>' +
+      '<a class="sb-logo" href="index.html"><img class="cup" src="assets/logo-wintercup.svg" width="26" height="30" alt="">WINTER <b>CUP</b></a>' +
       LINKS.map(function (l) {
         return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : "") + '>' +
-          '<span class="ic">' + l[2] + '</span>' + l[1] + '</a>';
+          '<span class="ic">' + I(l[2], 20) + '</span>' + l[1] + '</a>';
       }).join("") +
-      '<a class="sb-archive" href="final-chapter/index.html">\u{1F4DC} Archive · Final Chapter</a>' +
+      '<a class="sb-archive" href="final-chapter/index.html">' + I("scroll", 16) + ' Archive · Final Chapter</a>' +
       '<div class="sb-foot">Winter Cup · 3ᵉ édition · 30 équipes</div>';
     document.body.prepend(side);
   }
@@ -159,6 +175,6 @@
 
   window.C = {
     logoSVG: logoSVG, teamBadge: teamBadge, teamTag: teamTag, teamColors: teamColors,
-    matchCard: matchCard, statCard: statCard, navbar: navbar, loader: loader
+    matchCard: matchCard, statCard: statCard, navbar: navbar, loader: loader, potsBoard: potsBoard
   };
 })();

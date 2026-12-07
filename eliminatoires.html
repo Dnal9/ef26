@@ -8,24 +8,26 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/pages/bracket.css">
+<link rel="stylesheet" href="css/theme.css">
+<meta name="theme-color" content="#070B16">
 </head>
 <body>
 <canvas id="bk-confetti" style="position:fixed;inset:0;pointer-events:none;z-index:40"></canvas>
 <div class="wrap">
 
-  <h2 class="sec"><span class="tick"></span>🥇 Coupe d'Or</h2>
+  <h2 class="sec"><span class="tick"></span>Coupe d'Or</h2>
   <p class="hint">16 équipes : les 3 premiers de chaque groupe et le meilleur 4ᵉ. Elles sont classées de 1 à 16 (les 1ᵉʳˢ de groupe, puis les 2ᵉˢ, les 3ᵉˢ et le meilleur 4ᵉ ; à égalité : points, différence de buts, buts marqués). Le 1ᵉʳ affronte le 16ᵉ, le 2ᵉ le 15ᵉ… et les deux meilleurs ne peuvent se croiser qu'en finale.</p>
   <div class="card bk-stage">
     <div class="bk-grid" id="bk-grid-or"></div>
     <svg class="bk-svg" id="bk-svg-or" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
 
-  <h2 class="sec"><span class="tick"></span>🥈 Coupe d'Argent</h2>
+  <h2 class="sec"><span class="tick"></span>Coupe d'Argent</h2>
   <p class="hint">8 équipes : les quatre autres 4ᵉˢ et les 4 meilleurs 5ᵉˢ, classés de 1 à 8 (les 4ᵉˢ d'abord). Quarts 1v8 · 4v5 · 2v7 · 3v6.</p>
   <div class="card bk-stage bk-silver">
     <div class="bk-grid" id="bk-grid-ar"></div>
@@ -37,6 +39,7 @@
 </div>
 
 <script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="js/store.js"></script>

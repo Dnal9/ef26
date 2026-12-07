@@ -43,7 +43,7 @@
     }).join("");
     html += '<div class="bk-col"><div class="bk-col-title">Sacre</div>' +
       '<div class="bk-champ' + (bk.champion == null ? " waiting" : "") + '" data-tid="' + champKey + '">' +
-      '<div class="cup">' + (cup === "or" ? "🏆" : "🥈") + '</div><div class="lab">' + label + "</div>" +
+      '<div class="cup">' + I(cup === "or" ? "trophy" : "medal", 44) + '</div><div class="lab">' + label + "</div>" +
       (bk.champion != null
         ? C.teamBadge(byId[bk.champion], { size: "lg" }) + '<div class="nm won">' + U.esc(byId[bk.champion].name) + "</div>"
         : '<div class="nm">—</div>') +

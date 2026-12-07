@@ -34,6 +34,8 @@
     var z = Logic.zoneOf(q, t.id);
     var zone = z === "or" ? "q" : z === "argent" ? "b" : "o";
     var zlab = Logic.ZONE_LABEL[z];
+    var drawn = !!t.group;
+    if (!drawn) { zone = "b"; zlab = "tirage à venir"; }
     var mine = Logic.teamMatches(matches, t.id);
     var played = mine.filter(function (m) { return m.status === "termine"; }).slice(-3).reverse();
     var next = mine.filter(function (m) { return m.status === "a_venir"; }).slice(0, 2);
@@ -48,7 +50,7 @@
       '<div class="eq-head">' + C.logoSVG(t, 40) +
         '<span class="eq-id"><span class="tb-name">' + U.esc(t.name) + "</span>" +
         '<span class="eq-tag">' + C.teamTag(t) + "</span></span>" +
-        '<span class="eq-rank"><div class="r z-' + zone + '">' + (rank + 1) + "ᵉ <small>gr. " + t.group + "</small></div>" +
+        '<span class="eq-rank"><div class="r z-' + zone + '">' + (drawn ? (rank + 1) + "ᵉ <small>gr. " + t.group + "</small>" : "—") + "</div>" +
         '<div class="pot">Chapeau ' + t.pot + " · " + zlab + "</div></span></div>" +
       '<div class="eq-stats">' +
         '<div><div class="v gold">' + row.pts + '</div><div class="k">Pts</div></div>' +
@@ -62,7 +64,7 @@
                        : '<div class="eq-empty-row">Aucun match joué pour l\'instant.</div>') + "</div>" +
       '<div class="eq-sec"><div class="t">Prochains matchs</div>' +
         (next.length ? next.map(function (m) { return rowHTML(m, t, byId); }).join("")
-                     : '<div class="eq-empty-row">Phase de groupes terminée.</div>') + "</div>" +
+                     : '<div class="eq-empty-row">' + (drawn ? "Phase de groupes terminée." : "Calendrier après le tirage.") + '</div>') + "</div>" +
       "</article>";
   }
 
@@ -71,6 +73,9 @@
     var q = Logic.qualification(s.teams, s.matches);
     var ranked = [];
     Logic.GROUPS.forEach(function (g) { ranked = ranked.concat(q.groups[g]); });
+    if (!Logic.isDrawn(s)) ranked = Logic.computeTable(s.teams, []).sort(function (a, b) {
+      return byId[a.id].pot - byId[b.id].pot || byId[b.id].pe - byId[a.id].pe;
+    });
     var rankOf = {}, rowOf = {};
     ranked.forEach(function (r) { rankOf[r.id] = q.pos[r.id]; rowOf[r.id] = r; });
 

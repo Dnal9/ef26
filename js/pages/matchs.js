@@ -23,9 +23,9 @@
 
     /* résumé */
     U.$("mx-summary").innerHTML =
-      C.statCard({ ico: "📅", lab: "Matchs joués", val: done.length + " / " + s.matches.length, sub: "phase de groupes", gold: true }) +
-      C.statCard({ cls: "teal", ico: "⏳", lab: "Matchs restants", val: s.matches.length - done.length, sub: "avant les coupes Or et Argent" }) +
-      C.statCard({ cls: "green", ico: "⚽", lab: "Buts marqués", val: done.reduce(function (n, m) { return n + m.scoreHome + m.scoreAway; }, 0), sub: "toutes journées" });
+      C.statCard({ ico: I("calendar"), lab: "Matchs joués", val: done.length + " / " + s.matches.length, sub: "phase de groupes", gold: true }) +
+      C.statCard({ cls: "teal", ico: I("clock"), lab: "Matchs restants", val: s.matches.length - done.length, sub: "avant les coupes Or et Argent" }) +
+      C.statCard({ cls: "green", ico: I("ball"), lab: "Buts marqués", val: done.reduce(function (n, m) { return n + m.scoreHome + m.scoreAway; }, 0), sub: "toutes journées" });
 
     /* onglets journées (avec progression x/10) */
     var tabs = '<button class="mx-tab' + (day === 0 ? " active" : "") + '" data-day="0">Toutes</button>';
@@ -77,7 +77,9 @@
       }
       html += "</section>";
     });
-    U.$("mx-days").innerHTML = html;
+    U.$("mx-days").innerHTML = Logic.isDrawn(s) ? html :
+      '<div class="draw-wait"><span class="dw-ico">' + I("dice", 28) + '</span><div><div class="dw-t">Tirage au sort à venir</div>' +
+      '<div class="dw-s">Le calendrier des 5 journées sera généré automatiquement juste après le tirage des groupes.</div></div></div>';
   }
 
   /* ---------- interactions ---------- */

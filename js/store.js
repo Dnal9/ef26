@@ -29,29 +29,25 @@
   var ready = false;             // 1re valeur recue du serveur ?
   var applyingRemote = false;    // evite de re-ecrire ce qu'on vient de recevoir
 
-  /* ---------- schema par defaut : les 30 équipes et le tirage ----------
-     [nom, PE, chapeau, groupe]                                         */
+  /* ---------- schema par defaut : les 30 équipes et leurs chapeaux ----------
+     [nom, PE, chapeau]. Les groupes ne sont PAS fixés ici : ils viennent du
+     tirage au sort fait une seule fois dans l'admin (Logic.drawGroups).   */
   var WC_TEAMS = [
-    ["Daniel", 3226, 1, "A"], ["Joseph", 3289, 2, "A"], ["Chris", 3266, 3, "A"],
-    ["Manuelo", 3245, 4, "A"], ["DG", 3220, 5, "A"], ["Marcus R", 3175, 6, "A"],
-    ["bedodo", 3360, 1, "B"], ["Nath_Mn", 3288, 2, "B"], ["kbl", 3266, 3, "B"],
-    ["samuel", 3236, 4, "B"], ["Poutine (CR7)", 3230, 5, "B"], ["Katsuki", 3129, 6, "B"],
-    ["Forlvne", 3266, 1, "C"], ["olgann", 3279, 2, "C"], ["Marc", 3256, 3, "C"],
-    ["jeremy", 3241, 4, "C"], ["José OB", 3179, 5, "C"], ["malick", 3000, 6, "C"],
-    ["Nell", 3291, 1, "D"], ["SS", 3285, 2, "D"], ["teddreyan", 3270, 3, "D"],
-    ["ETK", 3233, 4, "D"], ["aurel", 3230, 5, "D"], ["percy", 3089, 6, "D"],
-    ["Karl E", 3280, 1, "E"], ["hann", 3301, 2, "E"], ["Alvaroh", 3277, 3, "E"],
-    ["jesse", 3247, 4, "E"], ["christ", 3225, 5, "E"], ["Ibrahim", 3135, 6, "E"]
+    ["Karl E", 3280, 1], ["Forlvne", 3266, 1], ["Daniel", 3226, 1], ["Nell", 3291, 1], ["bedodo", 3360, 1],
+    ["hann", 3301, 2], ["Joseph", 3289, 2], ["Nath_Mn", 3288, 2], ["SS", 3285, 2], ["olgann", 3279, 2],
+    ["Alvaroh", 3277, 3], ["teddreyan", 3270, 3], ["Chris", 3266, 3], ["kbl", 3266, 3], ["Marc", 3256, 3],
+    ["jesse", 3247, 4], ["Manuelo", 3245, 4], ["jeremy", 3241, 4], ["samuel", 3236, 4], ["ETK", 3233, 4],
+    ["Poutine (CR7)", 3230, 5], ["aurel", 3230, 5], ["christ", 3225, 5], ["DG", 3220, 5], ["José OB", 3179, 5],
+    ["Marcus R", 3175, 6], ["Ibrahim", 3135, 6], ["Katsuki", 3129, 6], ["percy", 3089, 6], ["malick", 3000, 6]
   ];
 
   function defaultState() {
     var teams = WC_TEAMS.map(function (t, i) {
-      return { id: i, name: t[0], logo: "", pe: t[1], pot: t[2], group: t[3] };
+      return { id: i, name: t[0], logo: "", pe: t[1], pot: t[2], group: null };
     });
-    var matches = (window.Logic && Logic.generateCalendar) ? Logic.generateCalendar(teams) : [];
     return {
-      teams: teams, matches: matches, bracket: { winners: {} },
-      meta: { updatedAt: 0, name: "Winter Cup", edition: 3 }
+      teams: teams, matches: [], bracket: { winners: {} },
+      meta: { updatedAt: 0, name: "Winter Cup", edition: 3, drawn: false, drawnAt: 0 }
     };
   }
 
@@ -75,6 +71,15 @@
     if (!s.bracket) s.bracket = { winners: {} };
     if (!s.bracket.winners) s.bracket.winners = {};
     if (!s.meta) s.meta = { updatedAt: 0, name: "Winter Cup", edition: 3 };
+    s.teams.forEach(function (t) { if (t.group === undefined) t.group = null; });
+    /* ancienne version (groupes posés à la main, sans tirage) : si aucun
+       score n'a été saisi, on repart sur un tirage à faire dans l'admin   */
+    if (s.meta.drawn === undefined) {
+      var started = s.matches.some(function (m) { return m.status === "termine"; });
+      if (started) s.meta.drawn = true;
+      else { s.meta.drawn = false; s.matches = []; s.teams.forEach(function (t) { t.group = null; }); }
+    }
+    if (!s.meta.drawn) s.matches = [];
     return s;
   }
 

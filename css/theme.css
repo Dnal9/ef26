@@ -1,0 +1,290 @@
+/* ============================================================
+   WINTER CUP — css/theme.css · Refonte « Modern Dark · Hiver »
+   Couche chargée EN DERNIER sur chaque page : elle redéfinit les
+   jetons (couleurs, typo, rayons, mouvement) et polit les composants.
+   Règles UI/UX Pro Max appliquées : icônes SVG (pas d'emoji),
+   contraste ≥ 4.5:1, focus visibles, cibles ≥ 44 px, transitions
+   150–300 ms, prefers-reduced-motion respecté.
+   ============================================================ */
+
+:root{
+  color-scheme: dark;
+
+  /* --- Surfaces (nuit d'hiver, jamais de noir pur) --- */
+  --bg:        #070B16;
+  --bg-2:      #0A1020;
+  --panel:     #0F1629;
+  --panel-2:   #131C34;
+  --hover:     #18223F;
+  --line:      rgba(255,255,255,.08);
+  --line-2:    rgba(255,255,255,.14);
+  --glass:     rgba(9,14,28,.72);
+  --surface:   linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+
+  /* --- Texte --- */
+  --bone:      #EEF2F8;
+  --muted:     #B3BED2;   /* 9.4:1 sur --panel */
+  --dim:       #8B98B1;   /* 5.9:1 sur --panel */
+
+  /* --- Accents --- */
+  --gold:      #F5C344;
+  --gold-lt:   #FFDD84;
+  --gold-dp:   #B8891C;
+  --ice:       #A9D6FF;
+  --teal:      #A9D6FF;
+  --silver:    #C8D3E0;
+  --green:     #3DD68C;
+  --red:       #FF5C5C;
+  --amber:     #F5C344;
+  --green-bg:  rgba(61,214,140,.13);
+  --amber-bg:  rgba(245,195,68,.13);
+  --dim-bg:    rgba(255,255,255,.06);
+  --silver-bg: rgba(200,211,224,.12);
+
+  --z-top:     #F5C344;
+  --z-mid:     #C8D3E0;
+  --z-out:     #FF5C5C;
+
+  /* --- Typographie : Russo One (titres) + Chakra Petch (interface) --- */
+  --ff-disp: "Russo One", "Chakra Petch", system-ui, sans-serif;
+  --ff-head: "Chakra Petch", system-ui, sans-serif;
+  --ff-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --fs-body: 16px;
+
+  /* --- Formes, ombres, mouvement --- */
+  --radius: 16px; --radius-sm: 12px; --radius-xs: 8px;
+  --shadow:    0 1px 0 rgba(255,255,255,.04) inset, 0 10px 28px rgba(0,0,0,.38);
+  --shadow-lg: 0 18px 50px rgba(0,0,0,.55);
+  --glow-gold: 0 0 0 1px rgba(245,195,68,.35), 0 8px 26px rgba(245,195,68,.22);
+  --ease: cubic-bezier(.16,1,.3,1);
+  --t: .2s;
+}
+
+/* ================= FOND : nuit + lueurs + neige discrète ================= */
+body{ background:var(--bg); line-height:1.5; letter-spacing:.1px }
+body::before{
+  background:
+    radial-gradient(700px 380px at 12% -8%, rgba(169,214,255,.10), transparent 60%),
+    radial-gradient(620px 420px at 95% 4%, rgba(245,195,68,.07), transparent 62%),
+    radial-gradient(900px 520px at 50% 120%, rgba(90,120,200,.10), transparent 60%),
+    linear-gradient(180deg, #0A1020 0%, #070B16 55%, #060912 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+  background-image:
+    radial-gradient(1.2px 1.2px at 20px 30px, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 120px 80px, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1.4px 1.4px at 200px 160px, rgba(169,214,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 60px 210px, rgba(255,255,255,.35), transparent 60%);
+  background-size:240px 240px;
+  -webkit-mask-image:linear-gradient(180deg, #000 0%, transparent 70%);
+          mask-image:linear-gradient(180deg, #000 0%, transparent 70%);
+}
+
+/* ================= ACCESSIBILITÉ & INTERACTIONS ================= */
+.ico{display:inline-block; flex:0 0 auto; vertical-align:-.18em}
+a, button, [role="button"], select, summary, .mc, .qk, .ad-slot, .bk-slot, .cl td.pos{cursor:pointer}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ice); outline-offset:2px; border-radius:8px}
+input:focus-visible, select:focus-visible{outline:none; border-color:var(--ice) !important;
+  box-shadow:0 0 0 3px rgba(169,214,255,.22)}
+::selection{background:rgba(245,195,68,.35); color:#fff}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important}
+}
+
+/* ================= TITRES DE SECTION ================= */
+h2.sec{font-family:var(--ff-head); font-weight:700; letter-spacing:2px; font-size:17px; margin:30px 0 10px}
+h2.sec .tick{width:6px; height:18px; border-radius:3px;
+  background:linear-gradient(180deg, var(--gold-lt), var(--gold-dp)); box-shadow:0 0 12px rgba(245,195,68,.45)}
+.hint{color:var(--muted); line-height:1.55}
+
+/* ================= NAVIGATION ================= */
+.nav, .botnav{background:var(--glass); -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%)}
+.nav-logo, .sidebar .sb-logo{font-family:var(--ff-disp); font-weight:400; letter-spacing:1.5px}
+.nav-logo .cup{width:22px; height:auto; filter:drop-shadow(0 2px 6px rgba(245,195,68,.35))}
+.botnav a{min-height:44px; color:var(--dim)}
+.botnav a .ic{display:flex}
+.botnav a .lb{font-family:var(--ff-head); font-weight:600; font-size:10px}
+.botnav a.active{color:var(--gold)}
+.botnav a.active .ic{filter:drop-shadow(0 0 8px rgba(245,195,68,.45))}
+
+@media (min-width:1024px){
+  .sidebar{background:rgba(9,14,28,.78); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%);
+    border-right:1px solid var(--line)}
+  .sidebar .sb-logo{font-size:20px; padding:2px 10px 20px}
+  .sidebar .sb-logo .cup{width:28px; height:auto; filter:drop-shadow(0 3px 10px rgba(245,195,68,.35))}
+  .sidebar a{font-family:var(--ff-head); font-weight:600; letter-spacing:1.4px; font-size:14px;
+    min-height:46px; border:1px solid transparent; position:relative}
+  .sidebar a .ic{display:flex; width:22px; justify-content:center}
+  .sidebar a:hover{background:var(--hover); color:var(--bone)}
+  .sidebar a.active{background:linear-gradient(90deg, rgba(245,195,68,.16), rgba(245,195,68,.04));
+    border-color:rgba(245,195,68,.28); color:var(--gold)}
+  .sidebar a.active::before{content:""; position:absolute; left:-14px; top:10px; bottom:10px; width:3px;
+    border-radius:0 3px 3px 0; background:var(--gold); box-shadow:0 0 10px rgba(245,195,68,.6)}
+  .sidebar a.sb-archive{min-height:40px; font-size:12px; color:var(--dim); gap:8px}
+  .sidebar .sb-foot{font-size:12px; color:var(--dim)}
+}
+
+/* ================= SURFACES ================= */
+.card, .stat, .mc, .qk, .pod, .ld, .pb-col, .ad-group, .race-row, .cl-race .card{
+  background:var(--surface), var(--panel);
+  border:1px solid var(--line); box-shadow:var(--shadow);
+}
+.card{border-radius:var(--radius)}
+
+/* ================= BOUTONS / CHAMPS ================= */
+.btn{font-family:var(--ff-head); font-weight:600; letter-spacing:1.2px; border-radius:12px;
+  background:var(--panel-2); border:1px solid var(--line-2);
+  transition:background var(--t) var(--ease), border-color var(--t) var(--ease), transform .12s var(--ease), box-shadow var(--t)}
+.btn:hover{background:var(--hover); border-color:rgba(245,195,68,.6)}
+.btn.primary{background:linear-gradient(180deg, var(--gold-lt), var(--gold)); color:#141005; border:none; box-shadow:var(--glow-gold)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.danger{border-color:rgba(255,92,92,.45); color:#FF8A8A}
+.btn.danger:hover{background:rgba(255,92,92,.1); border-color:var(--red); color:var(--red)}
+input, select{font-family:var(--ff-body)}
+input[type=search], input[type=text], input[type=password], input[type=number], input:not([type]){
+  background:var(--panel-2) !important; border:1px solid var(--line-2) !important; color:var(--bone);
+  border-radius:12px; min-height:44px; transition:border-color var(--t), box-shadow var(--t)}
+input::placeholder{color:var(--dim)}
+.cl-search .ic, .eq-search .ic{display:flex; color:var(--dim)}
+
+/* ================= HERO (accueil) ================= */
+.hero{border-radius:22px; border:1px solid rgba(245,195,68,.22);
+  background:
+    radial-gradient(520px 260px at 0% 0%, rgba(169,214,255,.16), transparent 60%),
+    radial-gradient(420px 260px at 100% 100%, rgba(245,195,68,.12), transparent 60%),
+    linear-gradient(160deg, #142046, #0D1530 60%, #0B1226);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 24px 60px rgba(0,0,0,.45)}
+.hero-logo{filter:drop-shadow(0 12px 28px rgba(245,195,68,.35))}
+.hero-kicker{font-family:var(--ff-head); font-weight:600; color:var(--ice); letter-spacing:5px}
+.hero-title{font-family:var(--ff-disp); font-weight:400; letter-spacing:2px; line-height:.95}
+.hero-title .b{background:linear-gradient(180deg, #FFF0BF, var(--gold) 55%, #C08A16);
+  -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero-tag{font-family:var(--ff-head); font-weight:600; color:var(--gold-lt)}
+.hero-live{font-family:var(--ff-head); font-weight:600; color:var(--ice); border-color:rgba(169,214,255,.3);
+  background:rgba(169,214,255,.08)}
+.hero-live .pulse{background:var(--ice)}
+
+/* ================= CARTES STATS ================= */
+.stat{border-radius:var(--radius-sm); padding:16px 16px 14px}
+.stat::before{width:100%; height:2px; bottom:auto; background:linear-gradient(90deg, var(--gold), transparent 80%)}
+.stat.teal::before{background:linear-gradient(90deg, var(--ice), transparent 80%)}
+.stat.green::before{background:linear-gradient(90deg, var(--green), transparent 80%)}
+.stat .ico{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+  background:rgba(245,195,68,.12); color:var(--gold); font-size:0}
+.stat .ico .ico{width:20px; height:20px}
+.stat.teal .ico{background:rgba(169,214,255,.12); color:var(--ice)}
+.stat.green .ico{background:rgba(61,214,140,.12); color:var(--green)}
+.stat .lab{font-family:var(--ff-head); font-weight:600; margin-top:12px; letter-spacing:1.4px}
+.stat .val{font-family:var(--ff-disp); font-weight:400; font-size:28px; font-variant-numeric:tabular-nums}
+
+/* ================= ACCÈS RAPIDE ================= */
+.qk{border-radius:var(--radius-sm); transition:transform var(--t) var(--ease), border-color var(--t), box-shadow var(--t)}
+.qk .qi{display:flex; width:42px; height:42px; border-radius:12px; align-items:center; justify-content:center;
+  color:var(--gold); background:rgba(245,195,68,.1); border:1px solid rgba(245,195,68,.22)}
+.qk .qt{font-family:var(--ff-head); font-weight:700; letter-spacing:1.4px}
+.qk .qa{display:inline-flex; align-items:center; gap:4px; font-weight:600}
+@media (hover:hover){ .qk:hover{transform:translateY(-3px); border-color:rgba(245,195,68,.45); box-shadow:0 16px 36px rgba(0,0,0,.45)}
+  .qk:hover .qa .ico{transform:translateX(3px)} }
+.qk .qa .ico{transition:transform var(--t) var(--ease)}
+
+/* ================= LEADERS / MATCHS ================= */
+.ld{border-radius:var(--radius-sm); transition:transform var(--t) var(--ease), border-color var(--t)}
+.ld-g{font-family:var(--ff-head); font-weight:600}
+.ld-pts{font-family:var(--ff-disp); font-weight:400}
+@media (hover:hover){ .ld:hover{transform:translateY(-2px); border-color:rgba(245,195,68,.35)} }
+.mc{border-radius:var(--radius-sm); transition:border-color var(--t), background var(--t)}
+@media (hover:hover){ .mc:hover{border-color:var(--line-2); background:var(--surface), var(--hover)} }
+.mc .mc-score{font-family:var(--ff-disp); font-weight:400; font-variant-numeric:tabular-nums}
+.mc .mc-time{font-family:var(--ff-head); font-weight:600}
+.mc .mc-tag{font-family:var(--ff-head); font-weight:600}
+.duo-lab::before{background:linear-gradient(180deg, var(--gold-lt), var(--gold-dp))}
+.tb .tb-name{font-family:var(--ff-head); font-weight:600}
+
+/* ================= CLASSEMENTS ================= */
+.cl-group{border-radius:var(--radius)}
+.cl-group-head .gl{font-family:var(--ff-disp); font-weight:400; font-size:26px;
+  background:linear-gradient(180deg, rgba(245,195,68,.2), rgba(245,195,68,.06)); border-color:rgba(245,195,68,.4);
+  box-shadow:0 0 18px rgba(245,195,68,.15)}
+.cl-group-head .gt{font-family:var(--ff-head); font-weight:700}
+.cl tbody tr{background:var(--panel-2)}
+.cl tbody tr td{border-color:var(--line)}
+.cl td.pts{font-family:var(--ff-disp); font-weight:400; font-variant-numeric:tabular-nums}
+.cl td.pos, .cl td.diff, .cl .c-j, .cl .c-g, .cl .c-n, .cl .c-p, .cl .c-bp, .cl .c-bc{font-variant-numeric:tabular-nums}
+.cl td.pos{font-family:var(--ff-head)}
+@media (hover:hover){ .cl tbody tr:hover{background:var(--hover)} }
+.cl .odds-cell .ov .ico{color:var(--green)}
+.cl-odds-btn .ico, .cl-odds-btn i{display:inline-flex}
+.legend .dot{border-radius:50%}
+.race-row{border-radius:12px}
+.race-row .pts{font-family:var(--ff-disp); font-weight:400}
+
+/* ================= TABLEAUX FINAUX ================= */
+.bk-stage{border-radius:var(--radius)}
+.bk-col-title{font-family:var(--ff-head); font-weight:700; letter-spacing:2.2px}
+.bk-tie{background:var(--surface), var(--panel-2); border:1px solid var(--line); border-radius:12px}
+.bk-slot.win{background:linear-gradient(90deg, rgba(245,195,68,.16), transparent)}
+.bk-champ{border-radius:var(--radius);
+  background:radial-gradient(240px 160px at 50% 0%, rgba(245,195,68,.22), transparent 70%), linear-gradient(180deg, #1A2142, #10172E) !important;
+  border-color:rgba(245,195,68,.5) !important}
+.bk-champ .cup{color:var(--gold); font-size:0; filter:drop-shadow(0 8px 18px rgba(245,195,68,.45))}
+.bk-champ .nm{font-family:var(--ff-disp); font-weight:400}
+.bk-silver .bk-champ{background:radial-gradient(240px 160px at 50% 0%, rgba(200,211,224,.2), transparent 70%), linear-gradient(180deg, #1A2142, #10172E) !important;
+  border-color:rgba(200,211,224,.45) !important}
+.bk-silver .bk-champ .cup{color:var(--silver); filter:drop-shadow(0 8px 18px rgba(200,211,224,.35))}
+.bk-link{stroke:rgba(255,255,255,.14)}
+
+/* ================= CALENDRIER ================= */
+.mx-tab, .mx-chip{min-height:44px; font-family:var(--ff-head); font-weight:600; border-radius:12px;
+  transition:background var(--t), border-color var(--t), color var(--t)}
+.mx-tab.active{background:linear-gradient(180deg, var(--gold-lt), var(--gold)); color:#141005; border-color:transparent}
+.mx-chip.active{color:var(--gold); border-color:rgba(245,195,68,.6); background:rgba(245,195,68,.1)}
+.mx-day-head .dj{font-family:var(--ff-disp); font-weight:400}
+
+/* ================= AVANT LE TIRAGE ================= */
+.draw-wait{border-radius:var(--radius); border:1px solid rgba(245,195,68,.35);
+  background:linear-gradient(90deg, rgba(245,195,68,.10), rgba(169,214,255,.05))}
+.draw-wait .dw-ico{display:flex; color:var(--gold)}
+.pb-h{font-family:var(--ff-head); font-weight:700}
+
+/* ================= ÉQUIPES ================= */
+.eq{border-radius:var(--radius)}
+.eq-head .eq-rank .r{font-family:var(--ff-disp); font-weight:400}
+
+/* ================= ADMIN ================= */
+.ad-tab{display:inline-flex; align-items:center; gap:7px; min-height:44px; font-family:var(--ff-head); font-weight:600}
+.ad-tab.active{background:linear-gradient(180deg, var(--gold-lt), var(--gold)) !important; color:#141005 !important; border-color:transparent !important}
+.ad-login h1{font-family:var(--ff-disp); font-weight:400}
+.ad-xico{display:flex; color:var(--gold)}
+.ad-tie .clear{display:flex; align-items:center; justify-content:center}
+.ad-warn h3, .ad-tools h3{display:flex; align-items:center; gap:8px; font-family:var(--ff-head)}
+.ad-m .mid input{font-family:var(--ff-disp); font-weight:400}
+
+/* ================= DIVERS ================= */
+#toast{background:rgba(19,28,52,.96); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-color:var(--line-2); font-family:var(--ff-head); font-weight:600}
+#loader{background:var(--bg)}
+#loader .spinner{border-color:rgba(255,255,255,.1); border-top-color:var(--gold)}
+#loader .lt{font-family:var(--ff-head); font-weight:600}
+.scroll-x{scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent}
+
+/* apparition douce des blocs (sans décaler la mise en page) */
+@keyframes wcIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.wrap > *{animation:wcIn .35s var(--ease) both}
+.wrap > *:nth-child(2){animation-delay:.03s} .wrap > *:nth-child(3){animation-delay:.06s}
+.wrap > *:nth-child(4){animation-delay:.09s} .wrap > *:nth-child(5){animation-delay:.12s}
+.wrap > *:nth-child(n+6){animation-delay:.15s}
+
+/* ================= MOBILE : hero compact, leaders équilibrés ================= */
+@media (max-width:600px){
+  .hero{padding:20px 18px 18px}
+  .hero-row{gap:14px; flex-wrap:nowrap; align-items:center}
+  .hero-logo img{width:64px}
+  .hero-titles{flex:1 1 auto}
+  .hero-kicker{letter-spacing:2.5px; font-size:11px}
+  .hero-title{font-size:38px}
+  .hero-tag{letter-spacing:1.5px; font-size:12px}
+  .hero-live{display:none}
+  .leaders .ld:last-child:nth-child(odd){grid-column:1 / -1}
+}

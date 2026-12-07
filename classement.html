@@ -8,11 +8,13 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/pages/classement.css">
+<link rel="stylesheet" href="css/theme.css">
+<meta name="theme-color" content="#070B16">
 </head>
 <body>
 <div class="wrap">
@@ -20,11 +22,11 @@
   <h2 class="sec"><span class="tick"></span>Phase de groupes</h2>
   <div class="cl-toolbar">
     <div class="cl-search">
-      <span class="ic">🔍</span>
+      <span class="ic" data-icon="search" data-size="18"></span>
       <input id="cl-q" type="search" placeholder="Rechercher une équipe…" autocomplete="off">
     </div>
     <span class="cl-count" id="cl-count">30 équipes · 5 groupes</span>
-    <button class="btn cl-odds-btn" id="cl-odds">🎲 Probabilités de qualification</button>
+    <button class="btn cl-odds-btn" id="cl-odds"><i data-icon="dice" data-size="18"></i> Probabilités de qualification</button>
   </div>
   <p class="hint cl-odds-note" id="cl-odds-note" style="display:none">
     <b>Estimation</b> par simulation : le site rejoue 2000 fois les matchs restants (pondérés par la PE et les points actuels) et compte la fréquence d'arrivée en Coupe d'Or, puis en Coupe d'Or ou d'Argent. Ce n'est pas une certitude — ça s'ajuste à chaque résultat.
@@ -47,6 +49,7 @@
 </div>
 
 <script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="js/store.js"></script>

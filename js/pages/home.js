@@ -28,6 +28,10 @@
 
     /* leaders des 5 groupes */
     var q = Logic.qualification(s.teams, s.matches);
+    if (!Logic.isDrawn(s)) {
+      U.$("h-next").innerHTML = '<div class="duo-empty">Le tirage au sort des groupes n\'a pas encore eu lieu.</div>';
+      U.$("h-leaders").innerHTML = '<div class="duo-empty" style="grid-column:1/-1">Les groupes apparaîtront ici après le tirage. <a href="classement.html" style="color:var(--gold)">Voir les chapeaux →</a></div>';
+    } else
     U.$("h-leaders").innerHTML = Logic.GROUPS.map(function (g) {
       var r = q.groups[g][0]; if (!r) return "";
       return '<div class="ld"><div class="ld-g">Groupe <b>' + g + "</b></div>" +
@@ -39,10 +43,10 @@
 
     /* leader + chiffres clés */
     U.$("h-stats").innerHTML =
-      C.statCard({ ico: "👑", lab: "Meilleur bilan", val: sum.leader.row.pts + " pts", sub: U.esc(sum.leader.team.name), gold: true }) +
-      C.statCard({ cls: "teal", ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes" }) +
-      C.statCard({ cls: "green", ico: "⚽", lab: "Buts marqués", val: sum.goals, sub: sum.avgDiff + " but(s) / match" }) +
-      C.statCard({ ico: "🔄", lab: "Mise à jour", val: "", sub: U.fmtDateTime(s.meta.updatedAt) });
+      C.statCard({ ico: I("crown"), lab: "Meilleur bilan", val: sum.played ? sum.leader.row.pts + " pts" : "—", sub: sum.played ? U.esc(sum.leader.team.name) : "en attente du 1ᵉʳ match", gold: true }) +
+      C.statCard({ cls: "teal", ico: I("calendar"), lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes" }) +
+      C.statCard({ cls: "green", ico: I("ball"), lab: "Buts marqués", val: sum.goals, sub: sum.avgDiff + " but(s) / match" }) +
+      C.statCard({ ico: I("refresh"), lab: "Mise à jour", val: "", sub: U.fmtDateTime(s.meta.updatedAt) });
   }
 
   render(Store.get());

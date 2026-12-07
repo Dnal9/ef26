@@ -34,7 +34,7 @@
 
   function oddsCell(pct, kind) {
     var col = kind === "d" ? "var(--gold)" : "var(--ice)";
-    var txt = pct >= 100 ? "✓" : pct <= 0 ? "—" : pct + "%";
+    var txt = pct >= 100 ? I("check", 16) : pct <= 0 ? "—" : pct + "%";
     return '<div class="odds-cell"><span class="ov" style="color:' + (pct <= 0 ? "var(--dim)" : col) + '">' + txt + "</span>" +
       '<i class="ob"><b style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + col + '"></b></i></div>';
   }
@@ -72,6 +72,11 @@
 
   function render(s) {
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
+    if (!Logic.isDrawn(s)) {
+      U.$("cl-groups").innerHTML = C.potsBoard(s.teams);
+      U.$("cl-race").innerHTML = '<p class="hint">Disponible après le tirage.</p>';
+      return;
+    }
     var q = Logic.qualification(s.teams, s.matches);
 
     U.$("cl-groups").innerHTML = Logic.GROUPS.map(function (g) {
@@ -121,13 +126,13 @@
       setTimeout(function () {
         computeOdds();
         btn.classList.add("on");
-        btn.innerHTML = "🎲 Masquer les probabilités";
+        btn.innerHTML = I("dice", 18) + " Masquer les probabilités";
         U.$("cl-odds-note").style.display = "";
         render(Store.get());
       }, 30);
     } else {
       btn.classList.remove("on");
-      btn.innerHTML = "🎲 Probabilités de qualification";
+      btn.innerHTML = I("dice", 18) + " Probabilités de qualification";
       U.$("cl-odds-note").style.display = "none";
       render(Store.get());
     }

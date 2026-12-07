@@ -33,13 +33,14 @@
   }
 
   /* ---------- panneau ---------- */
-  var tab = "matchs";   // matchs | equipes | bracket | outils
+  var tab = null;       // tirage | matchs | equipes | bracket | export | outils
   var day = 1;
 
   function openPanel() {
     U.$("ad-panel").style.display = "";
     Store.init();
     var st = Store.get();
+    tab = Logic.isDrawn(st) ? "matchs" : "tirage";
     U.$("ad-tabs").addEventListener("click", function (e) {
       var b = e.target.closest(".ad-tab"); if (!b) return;
       tab = b.dataset.t; renderTabs(); renderSection();
@@ -48,29 +49,81 @@
   }
 
   function renderTabs() {
-    var T = [["matchs", "⚽ Scores"], ["equipes", "🛡️ Équipes"], ["bracket", "⚔️ Coupes"], ["export", "📤 Export"], ["outils", "⚙️ Outils"]];
+    var T = [["tirage", "dice", "Tirage"], ["matchs", "ball", "Scores"], ["equipes", "shield", "Équipes"], ["bracket", "trophy", "Coupes"], ["export", "upload", "Export"], ["outils", "gear", "Outils"]];
     U.$("ad-tabs").innerHTML = T.map(function (t) {
-      return '<button class="ad-tab' + (tab === t[0] ? " active" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>";
+      return '<button class="ad-tab' + (tab === t[0] ? " active" : "") + '" data-t="' + t[0] + '">' + I(t[1], 17) + " " + t[2] + "</button>";
     }).join("");
   }
 
   function renderSection() {
     var host = U.$("ad-body");
-    if (tab === "matchs") renderMatchs(host);
+    if (tab === "tirage") renderTirage(host);
+    else if (tab === "matchs") renderMatchs(host);
     else if (tab === "equipes") renderEquipes(host);
     else if (tab === "bracket") renderBracket(host);
     else if (tab === "export") renderExport(host);
     else renderOutils(host);
   }
 
+  /* ============ TIRAGE AU SORT (une seule fois) ============ */
+  function renderTirage(host, justDrawn) {
+    var s = Store.get();
+    var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
+
+    if (!Logic.isDrawn(s)) {
+      var chk = Logic.checkPots(s.teams);
+      host.innerHTML =
+        '<p class="hint">Le tirage place <b>une équipe de chaque chapeau dans chacun des 5 groupes</b>, au hasard. ' +
+        'Il est <b>définitif</b> : les groupes et le calendrier (75 matchs) sont générés et verrouillés. ' +
+        'Seule une <b>réinitialisation complète</b> (onglet Outils) permet de recommencer. ' +
+        'Vérifie les chapeaux et les noms dans l\'onglet Équipes avant de lancer.</p>' +
+        C.potsBoard(s.teams, { noHead: true }) +
+        '<div class="ad-draw-cta">' +
+        (chk.ok
+          ? '<button class="btn primary ad-draw-btn" id="ad-draw">' + I("dice", 20) + ' Lancer le tirage au sort</button>'
+          : '<p class="err">Il faut exactement 5 équipes dans chacun des 6 chapeaux (actuellement : ' +
+            Object.keys(chk.counts).sort().map(function (p) { return "chapeau " + p + " = " + chk.counts[p]; }).join(", ") + ").</p>") +
+        "</div>";
+      var btn = U.$("ad-draw");
+      if (btn) btn.addEventListener("click", function () {
+        if (!confirm("Lancer le tirage au sort ?\n\nIl est définitif : les groupes et le calendrier ne pourront plus être modifiés, sauf par une réinitialisation complète.")) return;
+        var st = Store.get();
+        if (Logic.isDrawn(st)) { U.toast("Le tirage a déjà été fait"); renderTirage(host); return; }
+        Logic.drawGroups(st.teams);
+        st.matches = Logic.generateCalendar(st.teams);
+        st.bracket.winners = {};
+        st.meta.drawn = true;
+        st.meta.drawnAt = Date.now();
+        Store.save(true);
+        U.toast("Tirage effectué !");
+        renderTirage(host, true);
+      });
+      return;
+    }
+
+    /* tirage déjà fait : résultat en lecture seule (révélation animée juste après le tirage) */
+    var when = s.meta.drawnAt ? U.fmtDateTime(s.meta.drawnAt) : "—";
+    host.innerHTML =
+      '<p class="hint">' + I("lock", 16) + ' Tirage effectué le <b>' + when + '</b>. Les groupes et le calendrier sont verrouillés. ' +
+      'Pour recommencer, utilise <b>Outils → Réinitialisation complète</b>.</p>' +
+      '<div class="ad-groups' + (justDrawn ? " reveal" : "") + '">' + Logic.GROUPS.map(function (g) {
+        var list = s.teams.filter(function (t) { return t.group === g; }).sort(function (a, b) { return a.pot - b.pot; });
+        return '<div class="ad-group"><div class="ad-group-h">Groupe <b>' + g + "</b></div>" +
+          list.map(function (t) {
+            return '<div class="ad-group-row" style="--d:' + ((t.pot - 1) * 5 + Logic.GROUPS.indexOf(g)) + '">' +
+              '<span class="pot">C' + t.pot + "</span>" + C.teamBadge(t, { size: "sm", link: false }) + "</div>";
+          }).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+
   /* ============ EXPORT ============ */
   function renderExport(host) {
     var items = [
-      ["classement", "🏆", "Classements", "Les 5 groupes avec les zones Or / Argent"],
-      ["pots", "🎯", "Les 5 groupes", "La composition des groupes (tirage)"],
-      ["stats", "📊", "Statistiques", "Les 8 cartes de records"],
-      ["matchs", "📅", "Calendrier", "Les 5 journées et leurs scores"],
-      ["bracket", "⚔️", "Coupes", "Coupe d'Or et Coupe d'Argent"]
+      ["classement", I("grid"), "Classements", "Les 5 groupes avec les zones Or / Argent"],
+      ["pots", I("target"), "Les 5 groupes", "La composition des groupes (tirage)"],
+      ["stats", I("chart"), "Statistiques", "Les 8 cartes de records"],
+      ["matchs", I("calendar"), "Calendrier", "Les 5 journées et leurs scores"],
+      ["bracket", I("trophy"), "Coupes", "Coupe d'Or et Coupe d'Argent"]
     ];
     host.innerHTML =
       '<p class="hint">Génère une image (PNG, idéale pour WhatsApp) ou un PDF propre — avec titre, date et logo. Le téléchargement part dans tes fichiers ; sur Android tu le retrouves dans « Téléchargements » et tu peux le partager directement.</p>' +
@@ -78,11 +131,11 @@
         return '<div class="ad-xcard"><div class="ad-xtop"><span class="ad-xico">' + it[1] + '</span>' +
           '<div><div class="ad-xtitle">' + it[2] + '</div><div class="ad-xdesc">' + it[3] + '</div></div></div>' +
           '<div class="ad-xbtns">' +
-          '<button class="btn" data-x="png" data-view="' + it[0] + '">🖼️ PNG</button>' +
-          '<button class="btn" data-x="pdf" data-view="' + it[0] + '">📄 PDF</button>' +
+          '<button class="btn" data-x="png" data-view="' + it[0] + '">' + I("image", 17) + ' PNG</button>' +
+          '<button class="btn" data-x="pdf" data-view="' + it[0] + '">' + I("file", 17) + ' PDF</button>' +
           '</div></div>';
       }).join("") + '</div>' +
-      '<p class="note">💡 Astuce : le PNG est parfait pour poster dans le groupe WhatsApp. Le PDF est mieux pour imprimer ou archiver.</p>';
+      '<p class="note">Astuce : le PNG est parfait pour poster dans le groupe WhatsApp. Le PDF est mieux pour imprimer ou archiver.</p>';
 
     host.querySelector(".ad-export").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-x]"); if (!b) return;
@@ -94,6 +147,10 @@
   /* ============ SCORES ============ */
   function renderMatchs(host) {
     var s = Store.get();
+    if (!Logic.isDrawn(s)) {
+      host.innerHTML = '<p class="hint">Aucun match pour l\'instant : lance d\'abord le <b>tirage au sort</b> (onglet Tirage). Le calendrier sera généré automatiquement.</p>';
+      return;
+    }
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
     var chips = "";
     for (var j = 1; j <= Logic.NDAYS; j++) {
@@ -143,38 +200,36 @@
   /* ============ ÉQUIPES ============ */
   function renderEquipes(host) {
     var s = Store.get();
-    var opts = function (cur) {
-      return Logic.GROUPS.map(function (g) {
-        return '<option value="' + g + '"' + (g === cur ? " selected" : "") + ">" + g + "</option>";
-      }).join("");
-    };
-    var list = s.teams.slice().sort(function (a, b) { return a.group.localeCompare(b.group) || a.pot - b.pot; });
+    var drawn = Logic.isDrawn(s);
+    var list = s.teams.slice().sort(function (a, b) {
+      return drawn ? (a.group.localeCompare(b.group) || a.pot - b.pot) : (a.pot - b.pot || b.pe - a.pe);
+    });
     host.innerHTML =
-      '<p class="hint">Édite les noms, les PE, les groupes et les chapeaux. Si tu changes une équipe de groupe, va ensuite dans <b>Outils → Régénérer le calendrier</b> (attention : ça efface les scores).</p>' +
+      '<p class="hint">' + (drawn
+        ? 'Tu peux corriger les <b>noms</b> et les <b>PE</b>. Les groupes et les chapeaux sont verrouillés depuis le tirage (réinitialisation complète pour recommencer).'
+        : 'Corrige les noms, les PE et les <b>chapeaux</b> avant le tirage : il faut 5 équipes par chapeau.') + "</p>" +
       '<div class="card ad-teams"><div class="scroll-x"><table>' +
-      '<thead><tr><th class="idx">Gr.</th><th class="l">Équipe</th><th>PE</th><th>Groupe</th><th>Chapeau</th></tr></thead><tbody>' +
-      list.map(function (t) {
-        return '<tr><td class="idx">' + t.group + "</td>" +
+      '<thead><tr><th class="idx">' + (drawn ? "Gr." : "#") + '</th><th class="l">Équipe</th><th>PE</th><th>Chapeau</th></tr></thead><tbody>' +
+      list.map(function (t, i) {
+        return '<tr><td class="idx">' + (drawn ? t.group : i + 1) + "</td>" +
           '<td class="l"><input value="' + U.esc(t.name) + '" data-id="' + t.id + '" data-k="name"></td>' +
           '<td><input class="pe" type="number" min="0" value="' + t.pe + '" data-id="' + t.id + '" data-k="pe"></td>' +
-          '<td><select data-id="' + t.id + '" data-k="group">' + opts(t.group) + "</select></td>" +
-          '<td><input class="pe" type="number" min="1" max="6" value="' + t.pot + '" data-id="' + t.id + '" data-k="pot"></td></tr>';
+          '<td>' + (drawn
+            ? '<span class="pot">' + I("lock", 13) + " " + t.pot + "</span>"
+            : '<input class="pe" type="number" min="1" max="6" value="' + t.pot + '" data-id="' + t.id + '" data-k="pot">') + "</td></tr>";
       }).join("") + "</tbody></table></div></div>";
 
-    var tb = host.querySelector("tbody");
-    function onEdit(e) {
+    host.querySelector("tbody").addEventListener("input", function (e) {
       var inp = e.target; if (!inp.dataset.id) return;
-      var t = Store.get().teams.find(function (x) { return x.id === parseInt(inp.dataset.id, 10); });
+      var st = Store.get();
+      var t = st.teams.find(function (x) { return x.id === parseInt(inp.dataset.id, 10); });
       if (!t) return;
       var k = inp.dataset.k;
       if (k === "name") t.name = inp.value;
-      else if (k === "group") t.group = inp.value;
-      else if (k === "pot") t.pot = Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1));
+      else if (k === "pot") { if (Logic.isDrawn(st)) return; t.pot = Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1)); }
       else t.pe = Math.max(0, parseInt(inp.value, 10) || 0);
       Store.save(false);
-    }
-    tb.addEventListener("input", onEdit);
-    tb.addEventListener("change", onEdit);
+    });
   }
 
   /* ============ COUPES OR / ARGENT ============ */
@@ -193,7 +248,7 @@
     function tie(t) {
       var w = W[t.key], decided = w != null && ((t.pair[0] != null && w === t.pair[0]) || (t.pair[1] != null && w === t.pair[1]));
       return '<div class="ad-tie' + (decided ? " decided" : "") + '">' +
-        (decided ? '<button class="clear" data-clear="' + t.key + '" title="Annuler">✕</button>' : "") +
+        (decided ? '<button class="clear" data-clear="' + t.key + '" title="Annuler" aria-label="Annuler la décision">' + I("x", 14) + '</button>' : "") +
         slot(t.key, t.pair[0], t.seeds[0]) + slot(t.key, t.pair[1], t.seeds[1]) + "</div>";
     }
     function cup(title, b) {
@@ -204,9 +259,9 @@
     var groupsDone = s.matches.length && s.matches.every(function (m) { return m.status === "termine"; });
 
     host.innerHTML =
-      '<p class="hint">Clique sur une équipe pour la déclarer vainqueur — elle avance automatiquement. ✕ pour annuler une décision.' +
+      '<p class="hint">Clique sur une équipe pour la déclarer vainqueur — elle avance automatiquement. la croix pour annuler une décision.' +
       (groupsDone ? "" : ' <b>La phase de groupes n\'est pas finie : les qualifiés affichés sont provisoires.</b>') + "</p>" +
-      '<div class="ad-cups">' + cup("🥇 Coupe d'Or", bk.or) + cup("🥈 Coupe d'Argent", bk.argent) + "</div>";
+      '<div class="ad-cups">' + cup(I("trophy", 18) + " Coupe d'Or", bk.or) + cup(I("medal", 18) + " Coupe d'Argent", bk.argent) + "</div>";
 
     host.querySelector(".ad-cups").addEventListener("click", function (e) {
       var clear = e.target.closest(".clear");
@@ -225,28 +280,26 @@
   function renderOutils(host) {
     host.innerHTML =
       '<div class="ad-tools" style="display:grid;gap:14px">' +
-      '<div class="card ad-warn"><h3>♻️ Régénérer le calendrier</h3>' +
-      '<p>Refait le calendrier des 5 groupes (75 matchs) à partir des groupes actuels. <b>Efface tous les scores saisis et les décisions des coupes.</b></p>' +
-      '<button class="btn" id="ad-regen">Régénérer</button></div>' +
-      '<div class="card ad-warn"><h3>🗑️ Réinitialiser le tournoi</h3>' +
-      '<p>Remet tout à zéro : les 30 équipes et le tirage d\'origine, aucun score, coupes vides.</p>' +
+      '<div class="card ad-warn"><h3>' + I("trash", 18) + ' Réinitialisation complète</h3>' +
+      '<p>Efface <b>le tirage, le calendrier, tous les scores et les coupes</b>. Les 30 équipes (noms, PE, chapeaux) sont conservées : tu pourras relancer un nouveau tirage. <b>Action définitive.</b></p>' +
       '<button class="btn danger" id="ad-reset">Tout réinitialiser</button></div>' +
-      '<div class="card"><h3>🔐 Sécurité</h3>' +
-      '<p>Le mot de passe se change en haut de <b>js/pages/admin.js</b> (variable <b>ADMIN_PW</b>). Il est visible dans le code source : c\'est un filtre, pas une vraie protection — celle-ci viendra avec Firebase.</p></div>' +
+      '<div class="card"><h3>' + I("key", 18) + ' Sécurité</h3>' +
+      '<p>Le mot de passe se change en haut de <b>js/pages/admin.js</b> (variable <b>ADMIN_PW</b>). Il est visible dans le code source : c\'est un filtre, pas une vraie protection — celle-ci viendra avec Firebase Auth.</p></div>' +
       "</div>";
 
-    U.$("ad-regen").addEventListener("click", function () {
-      if (!confirm("Régénérer le calendrier ?\nTous les scores et le tableau final seront effacés.")) return;
-      var s = Store.get();
-      s.matches = Logic.generateCalendar(s.teams);
-      s.bracket.winners = {};
-      Store.save(true); U.toast("Calendrier régénéré");
-    });
     U.$("ad-reset").addEventListener("click", function () {
-      if (!confirm("Tout réinitialiser ? Cette action est définitive.")) return;
-      Store.reset();
-      U.toast("Tournoi réinitialisé");
-      renderSection();
+      if (!confirm("Réinitialisation complète ?\n\nLe tirage, le calendrier, les scores et les coupes seront effacés. Cette action est définitive.")) return;
+      var word = prompt("Pour confirmer, tape RESET");
+      if (word !== "RESET") { U.toast("Réinitialisation annulée"); return; }
+      var s = Store.get();
+      s.teams.forEach(function (t) { t.group = null; });
+      s.matches = [];
+      s.bracket.winners = {};
+      s.meta.drawn = false;
+      s.meta.drawnAt = 0;
+      Store.save(true);
+      U.toast("Tournoi réinitialisé — nouveau tirage possible");
+      tab = "tirage"; renderTabs(); renderSection();
     });
   }
 

@@ -25,15 +25,20 @@
     var sum = Logic.summary(s.teams, s.matches, table);
     var badge = function (o) { return C.teamBadge(o.team, { size: "sm" }); };
 
+    if (!sum.played) {
+      U.$("st-cards").innerHTML =
+        C.statCard({ ico: I("calendar"), lab: "Matchs joués", val: "0 / " + (sum.totalMatches || 75), sub: "les records apparaîtront après le 1ᵉʳ match", gold: true });
+      return;
+    }
     U.$("st-cards").innerHTML =
-      C.statCard({ ico: "👑", lab: "Meilleur bilan", val: sum.leader.row.pts + " pts", sub: badge(sum.leader), gold: true }) +
-      C.statCard({ cls: "teal", ico: "⚔️", lab: "Meilleure attaque", val: sum.attack.row.bp + " buts", sub: badge(sum.attack) }) +
-      C.statCard({ cls: "green", ico: "🛡️", lab: "Meilleure défense", val: sum.defense.row.bc + " encaissés", sub: badge(sum.defense) }) +
-      C.statCard({ ico: "🔥", lab: "Plus de victoires", val: sum.mostWins.row.g, sub: badge(sum.mostWins), gold: true }) +
-      C.statCard({ cls: "teal", ico: "🥶", lab: "Plus de défaites", val: sum.mostLoss.row.p, sub: badge(sum.mostLoss) }) +
-      C.statCard({ cls: "green", ico: "⚽", lab: "Total de buts", val: sum.goals, sub: "toutes journées" }) +
-      C.statCard({ ico: "📅", lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes", gold: true }) +
-      C.statCard({ cls: "teal", ico: "📈", lab: "Buts par match", val: sum.avgDiff, sub: "moyenne du tournoi" });
+      C.statCard({ ico: I("crown"), lab: "Meilleur bilan", val: sum.leader.row.pts + " pts", sub: badge(sum.leader), gold: true }) +
+      C.statCard({ cls: "teal", ico: I("swords"), lab: "Meilleure attaque", val: sum.attack.row.bp + " buts", sub: badge(sum.attack) }) +
+      C.statCard({ cls: "green", ico: I("shield"), lab: "Meilleure défense", val: sum.defense.row.bc + " encaissés", sub: badge(sum.defense) }) +
+      C.statCard({ ico: I("flame"), lab: "Plus de victoires", val: sum.mostWins.row.g, sub: badge(sum.mostWins), gold: true }) +
+      C.statCard({ cls: "teal", ico: I("down"), lab: "Plus de défaites", val: sum.mostLoss.row.p, sub: badge(sum.mostLoss) }) +
+      C.statCard({ cls: "green", ico: I("ball"), lab: "Total de buts", val: sum.goals, sub: "toutes journées" }) +
+      C.statCard({ ico: I("calendar"), lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes", gold: true }) +
+      C.statCard({ cls: "teal", ico: I("up"), lab: "Buts par match", val: sum.avgDiff, sub: "moyenne du tournoi" });
   }
 
   /* ---------- moteur canvas (DPR-aware) ---------- */
