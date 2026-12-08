@@ -8,77 +8,60 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/pages/home.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/pages/home.css">
 <meta name="theme-color" content="#070B16">
 </head>
 <body>
-<div class="wrap">
+<main class="wrap hm">
 
-  <!-- HERO -->
-  <header class="hero">
-    <div class="hero-row">
-      <div class="hero-logo">
-        <img src="assets/logo-wintercup.svg" width="96" height="110" alt="Logo Winter Cup">
-      </div>
-      <div class="hero-titles">
-        <div class="hero-kicker">Tournoi eFootball · 3ᵉ édition</div>
-        <h1 class="hero-title"><span class="a">WINTER</span> <span class="b">CUP</span></h1>
-        <div class="hero-tag">30 équipes · 5 groupes · 2 coupes</div>
-      </div>
-      <div class="hero-live"><span class="pulse"></span> En direct</div>
+  <!-- 1. EN-TÊTE COMPACT -->
+  <header class="hm-head">
+    <img class="hm-logo" src="assets/logo-wintercup.svg" width="52" height="60" alt="">
+    <div class="hm-id">
+      <h1 class="hm-title">Winter Cup</h1>
+      <p class="hm-meta"><span>3ᵉ édition</span><span>15 – 30 décembre 2026</span><span>30 équipes</span></p>
     </div>
+    <p class="hm-status" id="h-status"><span class="hm-dot"></span><span>Chargement…</span></p>
   </header>
 
-  <!-- PROCHAIN MATCH / DERNIER RÉSULTAT -->
-  <h2 class="sec"><span class="tick"></span>À l'affiche</h2>
-  <div class="home-duo">
-    <div class="card"><div class="duo-lab">Prochain match</div><div id="h-next"></div></div>
-    <div class="card"><div class="duo-lab">Dernier résultat</div><div id="h-last"></div></div>
-  </div>
+  <!-- 2. À L'AFFICHE -->
+  <section class="hm-sec" aria-labelledby="t-affiche">
+    <div class="hm-sec-head"><h2 id="t-affiche">À l'affiche</h2><a href="matchs.html">Calendrier complet</a></div>
+    <div class="hm-fixtures">
+      <article class="hm-fix"><h3>Prochain match</h3><div id="h-next"></div></article>
+      <article class="hm-fix"><h3>Dernier résultat</h3><div id="h-last"></div></article>
+    </div>
+  </section>
 
-  <!-- PODIUM -->
-  <h2 class="sec"><span class="tick"></span>Leaders des groupes</h2>
-  <div class="leaders" id="h-leaders"></div>
+  <!-- 3. CLASSEMENT -->
+  <section class="hm-sec" aria-labelledby="t-groupes">
+    <div class="hm-sec-head"><h2 id="t-groupes">Classement</h2><a href="classement.html">Classement complet</a></div>
+    <div class="hm-groups" id="h-groups"></div>
+    <p class="hm-key" id="h-key"></p>
+  </section>
 
-  <!-- CHIFFRES CLÉS -->
-  <h2 class="sec"><span class="tick"></span>Chiffres clés</h2>
-  <div class="stats-grid" id="h-stats"></div>
+  <!-- 4. CHIFFRES CLÉS -->
+  <section class="hm-sec" aria-labelledby="t-chiffres">
+    <div class="hm-sec-head"><h2 id="t-chiffres">Chiffres clés</h2></div>
+    <dl class="hm-figures" id="h-figures"></dl>
+  </section>
 
-  <!-- ACCÈS RAPIDE -->
-  <h2 class="sec"><span class="tick"></span>Explorer</h2>
-  <div class="quick">
-    <a class="qk" href="classement.html">
-      <span class="qi" data-icon="grid" data-size="24"></span><span class="qt">Classement</span>
-      <span class="qs">Les 5 groupes et la course aux places</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-    <a class="qk" href="matchs.html">
-      <span class="qi" data-icon="calendar" data-size="24"></span><span class="qt">Calendrier</span>
-      <span class="qs">Les 5 journées, scores et résultats</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-    <a class="qk" href="eliminatoires.html">
-      <span class="qi" data-icon="trophy" data-size="24"></span><span class="qt">Coupes</span>
-      <span class="qs">Coupe d'Or et Coupe d'Argent</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-    <a class="qk" href="statistiques.html">
-      <span class="qi" data-icon="chart" data-size="24"></span><span class="qt">Statistiques</span>
-      <span class="qs">Attaque, défense, records</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-    <a class="qk" href="equipes.html">
-      <span class="qi" data-icon="shield" data-size="24"></span><span class="qt">Équipes</span>
-      <span class="qs">Fiches, historique, prochains matchs</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-    <a class="qk" href="final-chapter/index.html">
-      <span class="qi" data-icon="scroll" data-size="24"></span><span class="qt">Archive</span>
-      <span class="qs">Final Chapter — champion Karl E</span><span class="qa">Voir <i data-icon="arrow" data-size="14"></i></span>
-    </a>
-  </div>
+  <!-- 5. NAVIGATION -->
+  <nav class="hm-sec hm-index" aria-label="Rubriques du tournoi">
+    <a href="classement.html"><span class="n">Classement</span><span class="d">Les 5 groupes et la course aux places</span></a>
+    <a href="matchs.html"><span class="n">Calendrier</span><span class="d">Les 5 journées et les résultats</span></a>
+    <a href="eliminatoires.html"><span class="n">Coupes</span><span class="d">Coupe d'Or et Coupe d'Argent</span></a>
+    <a href="statistiques.html"><span class="n">Statistiques</span><span class="d">Attaques, défenses, records</span></a>
+    <a href="equipes.html"><span class="n">Équipes</span><span class="d">Fiches, forme et historique</span></a>
+    <a href="final-chapter/index.html"><span class="n">Archives</span><span class="d">Final Chapter — champion Karl E</span></a>
+  </nav>
 
-</div>
+</main>
 
 <script src="js/utils.js"></script>
 <script src="js/icons.js"></script>

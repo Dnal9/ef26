@@ -1,5 +1,8 @@
 /* ============================================================
-   WINTER CUP — js/pages/home.js : page Accueil
+   WINTER CUP — js/pages/home.js : page Accueil (présentation)
+   Lit les données via Store / Logic (sans rien modifier) et
+   produit le HTML de l'accueil : statut, affiche, groupes,
+   chiffres clés.
    ============================================================ */
 (function () {
   "use strict";
@@ -8,45 +11,114 @@
   C.loader();
   Store.init();
 
-  // première visite : pots + calendrier
-  var st = Store.get();
+  var esc = U.esc;
 
+  /* ---------- une ligne de match façon "résultats football" ---------- */
+  function teamLink(t, side, cls) {
+    return '<a class="hm-team ' + side + (cls ? " " + cls : "") + '" href="equipes.html#t' + t.id + '">' +
+      C.logoSVG(t, 30) + '<span class="hm-tn">' + esc(t.name) + "</span></a>";
+  }
+  function matchHTML(m, byId) {
+    var h = byId[m.homeId], a = byId[m.awayId];
+    if (!h || !a) return "";
+    var done = m.status === "termine";
+    var hl = done && m.scoreHome < m.scoreAway ? "lost" : "";
+    var al = done && m.scoreAway < m.scoreHome ? "lost" : "";
+    var mid = done
+      ? '<span class="hm-score"><b>' + m.scoreHome + "</b><i>–</i><b>" + m.scoreAway + "</b></span>"
+      : '<span class="hm-vs">vs</span>';
+    return '<div class="hm-match">' + teamLink(h, "home", hl) + mid + teamLink(a, "away", al) + "</div>" +
+      '<p class="hm-match-meta">' + (m.group ? "Groupe " + m.group + " · " : "") + "Journée " + m.journee +
+      (done ? " · Terminé" : "") + "</p>";
+  }
+  function emptyHTML(txt) { return '<p class="hm-empty">' + txt + "</p>"; }
+
+  /* ---------- statut de la compétition ---------- */
+  function statusOf(s, byId) {
+    if (!Logic.isDrawn(s)) return { cls: "soon", txt: "Tirage au sort à venir" };
+    var total = s.matches.length;
+    var played = s.matches.filter(function (m) { return m.status === "termine"; }).length;
+    if (played === 0) return { cls: "soon", txt: "Coup d'envoi le 15 décembre" };
+    if (played < total) {
+      var nx = Logic.nextMatch(s.matches);
+      return { cls: "live", txt: "Phase de groupes · Journée " + (nx ? nx.journee : Logic.NDAYS) };
+    }
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
+    if (bk.or.champion != null) return { cls: "done", txt: "Terminé · Champion : " + esc(byId[bk.or.champion].name) };
+    return { cls: "live", txt: "Phase finale · Coupes Or et Argent" };
+  }
+
+  /* ---------- aperçu des groupes ---------- */
+  var ZC = { or: "z-or", argent: "z-ar", out: "z-out" };
+  function groupsHTML(s, byId) {
+    if (!Logic.isDrawn(s)) {
+      var pots = {};
+      s.teams.forEach(function (t) { (pots[t.pot] = pots[t.pot] || []).push(t); });
+      return Object.keys(pots).sort().map(function (p) {
+        return '<div class="hm-grp"><h3>Chapeau ' + p + "</h3><ol>" +
+          pots[p].slice().sort(function (a, b) { return b.pe - a.pe; }).map(function (t) {
+            return '<li><a href="equipes.html#t' + t.id + '"><span class="tn">' + esc(t.name) + '</span><span class="pe">' + t.pe + "</span></a></li>";
+          }).join("") + "</ol></div>";
+      }).join("");
+    }
+    var q = Logic.qualification(s.teams, s.matches);
+    return Logic.GROUPS.map(function (g) {
+      var rows = q.groups[g];
+      return '<div class="hm-grp"><h3>Groupe ' + g + '</h3>' +
+        '<div class="hm-grp-cols" aria-hidden="true"><span>Équipe</span><span>J</span><span>Pts</span></div><ol>' +
+        rows.map(function (r, i) {
+          var t = byId[r.id];
+          return '<li class="' + ZC[Logic.zoneOf(q, r.id)] + (i === 0 && r.j ? " lead" : "") + '">' +
+            '<a href="equipes.html#t' + t.id + '"><span class="pos">' + (i + 1) + '</span>' +
+            '<span class="tn">' + esc(t.name) + "</span>" +
+            '<span class="j">' + r.j + "</span>" +
+            '<span class="pt">' + r.pts + "</span></a></li>";
+        }).join("") + "</ol></div>";
+    }).join("");
+  }
+
+  /* ---------- rendu ---------- */
   function render(s) {
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
+    var drawn = Logic.isDrawn(s);
     var table = Logic.computeTable(s.teams, s.matches);
     var sum = Logic.summary(s.teams, s.matches, table);
 
-    /* prochain match / dernier résultat */
+    /* 1. statut */
+    var st = statusOf(s, byId);
+    U.$("h-status").className = "hm-status " + st.cls;
+    U.$("h-status").innerHTML = '<span class="hm-dot"></span><span>' + st.txt + "</span>";
+
+    /* 2. à l'affiche */
     var next = Logic.nextMatch(s.matches);
     var last = Logic.lastResult(s.matches);
-    U.$("h-next").innerHTML = next
-      ? C.matchCard(next, byId)
-      : '<div class="duo-empty">Phase de groupes terminée — place aux coupes Or et Argent !</div>';
-    U.$("h-last").innerHTML = last
-      ? C.matchCard(last, byId)
-      : '<div class="duo-empty">Aucun match joué pour l\'instant.</div>';
+    U.$("h-next").innerHTML = !drawn
+      ? emptyHTML("Les affiches seront connues après le tirage au sort des groupes.")
+      : next ? matchHTML(next, byId) : emptyHTML("Phase de groupes terminée — place aux coupes.");
+    U.$("h-last").innerHTML = last ? matchHTML(last, byId) : emptyHTML("Aucun match joué pour l'instant.");
 
-    /* leaders des 5 groupes */
-    var q = Logic.qualification(s.teams, s.matches);
-    if (!Logic.isDrawn(s)) {
-      U.$("h-next").innerHTML = '<div class="duo-empty">Le tirage au sort des groupes n\'a pas encore eu lieu.</div>';
-      U.$("h-leaders").innerHTML = '<div class="duo-empty" style="grid-column:1/-1">Les groupes apparaîtront ici après le tirage. <a href="classement.html" style="color:var(--gold)">Voir les chapeaux →</a></div>';
-    } else
-    U.$("h-leaders").innerHTML = Logic.GROUPS.map(function (g) {
-      var r = q.groups[g][0]; if (!r) return "";
-      return '<div class="ld"><div class="ld-g">Groupe <b>' + g + "</b></div>" +
-        C.teamBadge(byId[r.id]) +
-        '<div class="ld-pts">' + r.pts + ' pts</div>' +
-        '<div class="ld-sub">' + r.g + "V · " + r.n + "N · " + r.p + "D" +
-        (r.diff ? " · " + (r.diff > 0 ? "+" : "") + r.diff : "") + "</div></div>";
-    }).join("");
+    /* 3. classement */
+    U.$("h-groups").className = "hm-groups" + (drawn ? "" : " pots");
+    U.$("h-groups").innerHTML = groupsHTML(s, byId);
+    var allDone = drawn && s.matches.length && s.matches.every(function (m) { return m.status === "termine"; });
+    U.$("h-key").innerHTML = drawn
+      ? '<span class="k z-or">Coupe d\'Or</span><span class="k z-ar">Coupe d\'Argent</span><span class="k z-out">Éliminé</span>' +
+        (allDone ? "" : '<span class="note">Positions provisoires</span>')
+      : '<span class="note">Tirage au sort à venir : une équipe de chaque chapeau dans chacun des 5 groupes.</span>';
 
-    /* leader + chiffres clés */
-    U.$("h-stats").innerHTML =
-      C.statCard({ ico: I("crown"), lab: "Meilleur bilan", val: sum.played ? sum.leader.row.pts + " pts" : "—", sub: sum.played ? U.esc(sum.leader.team.name) : "en attente du 1ᵉʳ match", gold: true }) +
-      C.statCard({ cls: "teal", ico: I("calendar"), lab: "Matchs joués", val: sum.played + " / " + sum.totalMatches, sub: "phase de groupes" }) +
-      C.statCard({ cls: "green", ico: I("ball"), lab: "Buts marqués", val: sum.goals, sub: sum.avgDiff + " but(s) / match" }) +
-      C.statCard({ ico: I("refresh"), lab: "Mise à jour", val: "", sub: U.fmtDateTime(s.meta.updatedAt) });
+    /* 4. chiffres clés */
+    var pct = sum.totalMatches ? Math.round(sum.played / sum.totalMatches * 100) : 0;
+    function fig(label, value, sub, extra) {
+      return '<div class="hm-fig"><dt>' + label + "</dt><dd><span class=\"v\">" + value + "</span>" +
+        (sub ? '<span class="s">' + sub + "</span>" : "") + (extra || "") + "</dd></div>";
+    }
+    U.$("h-figures").innerHTML =
+      fig("Matchs joués", sum.played + '<small> / ' + (sum.totalMatches || 75) + "</small>", "phase de groupes",
+        '<span class="hm-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>') +
+      fig("Buts marqués", sum.goals, sum.played ? String(sum.avgDiff).replace(".", ",") + " par match" : "—") +
+      fig("Meilleur bilan", sum.played ? sum.leader.row.pts + "<small> pts</small>" : "—",
+        sum.played ? esc(sum.leader.team.name) : "en attente du premier match") +
+      fig("Dernière mise à jour", s.meta.updatedAt ? U.fmtDateTime(s.meta.updatedAt).replace(" ", " · ") : "—", "");
   }
 
   render(Store.get());

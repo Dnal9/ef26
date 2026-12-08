@@ -1,81 +1,179 @@
 /* ============================================================
-   WINTER CUP — css/pages/home.css : identité de la page Accueil
+   WINTER CUP — css/pages/home.css · Accueil
+   Esprit "site de résultats football" : typographie forte,
+   filets fins, peu de cartes, l'or réservé à l'essentiel.
+   Chargé APRÈS theme.css ; toutes les classes sont préfixées hm-.
    ============================================================ */
 
-/* ---------- HERO ---------- */
-.hero{
-  position:relative; margin-top:18px; padding:34px 28px 30px;
-  border:1px solid var(--line); border-radius:var(--radius);
-  background:linear-gradient(160deg,#1A2547,var(--panel) 62%);
-  box-shadow:var(--shadow); overflow:hidden;
+.hm{
+  --hm-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --hm-text: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --hm-rule: rgba(255,255,255,.09);
+  --hm-rule-soft: rgba(255,255,255,.055);
+  font-family:var(--hm-text);
+  max-width:1120px;
+  padding-bottom:64px;
 }
-.hero::after{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(115deg, rgba(247,218,134,.10), transparent 42%);
+.hm > *{animation:none}               /* pas d'apparition en cascade ici */
+.hm a{color:inherit}
+
+/* ---------- titres de section ---------- */
+.hm-sec{margin-top:48px}
+.hm-sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+  padding-bottom:10px; border-bottom:1px solid var(--hm-rule)}
+.hm-sec-head h2{margin:0; font-family:var(--hm-cond); font-weight:700; font-size:26px;
+  line-height:1; text-transform:uppercase; letter-spacing:.01em; color:var(--bone)}
+.hm-sec-head a{font-size:14px; font-weight:500; color:var(--muted); white-space:nowrap;
+  display:inline-flex; align-items:center; min-height:32px; transition:color .15s}
+.hm-sec-head a::after{content:"→"; margin-left:6px; transition:transform .15s}
+.hm-sec-head a:hover{color:var(--gold)}
+.hm-sec-head a:hover::after{transform:translateX(3px)}
+
+/* ============ 1. EN-TÊTE ============ */
+.hm-head{display:flex; align-items:center; gap:18px; padding:30px 0 22px;
+  border-bottom:1px solid var(--hm-rule)}
+.hm-logo{width:52px; height:auto; flex:0 0 auto}
+.hm-id{min-width:0}
+.hm-title{margin:0; font-family:var(--hm-cond); font-weight:700; font-size:48px; line-height:.9;
+  text-transform:uppercase; letter-spacing:0; color:var(--bone)}
+.hm-meta{margin:8px 0 0; display:flex; flex-wrap:wrap; gap:0; font-size:15px; color:var(--muted)}
+.hm-meta span + span::before{content:"·"; margin:0 9px; color:var(--dim)}
+.hm-status{margin:0 0 0 auto; display:inline-flex; align-items:center; gap:9px;
+  font-size:14.5px; font-weight:600; color:var(--bone); white-space:nowrap}
+.hm-dot{width:8px; height:8px; border-radius:50%; background:var(--dim); flex:0 0 auto}
+.hm-status.live .hm-dot{background:var(--gold); animation:hmPulse 2s ease-out infinite}
+.hm-status.soon .hm-dot{background:var(--ice)}
+.hm-status.done{color:var(--gold)}
+.hm-status.done .hm-dot{background:var(--gold)}
+@keyframes hmPulse{0%{box-shadow:0 0 0 0 rgba(245,195,68,.55)}80%,100%{box-shadow:0 0 0 7px rgba(245,195,68,0)}}
+
+/* ============ 2. À L'AFFICHE ============ */
+.hm-fixtures{display:grid; grid-template-columns:1fr 1fr}
+.hm-fix{padding:22px 28px 6px 0; min-width:0}
+.hm-fix + .hm-fix{padding:22px 0 6px 28px; border-left:1px solid var(--hm-rule)}
+.hm-fix h3{margin:0 0 18px; font-family:var(--hm-text); font-size:13px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.06em; color:var(--dim)}
+.hm-match{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px}
+.hm-team{display:flex; align-items:center; gap:10px; min-width:0}
+.hm-team.home{flex-direction:row-reverse; text-align:right}
+.hm-team .tb-logo{border-radius:7px; flex:0 0 auto}
+.hm-tn{font-family:var(--hm-cond); font-weight:600; font-size:24px; line-height:1.1; color:var(--bone);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:color .15s}
+.hm-team:hover .hm-tn{color:var(--gold)}
+.hm-team.lost .hm-tn{color:var(--muted)}
+.hm-score{display:inline-flex; align-items:baseline; gap:8px; font-family:var(--hm-cond); font-weight:700;
+  font-size:44px; line-height:1; font-variant-numeric:tabular-nums; color:var(--bone)}
+.hm-score i{font-style:normal; font-weight:500; color:var(--dim); font-size:30px}
+.hm-vs{font-family:var(--hm-cond); font-weight:600; font-size:18px; text-transform:uppercase; color:var(--dim); padding:0 6px}
+.hm-match-meta{margin:14px 0 0; text-align:center; font-size:14px; color:var(--dim)}
+.hm-empty{margin:4px 0 0; font-size:16px; color:var(--muted); line-height:1.5}
+
+/* ============ 3. CLASSEMENT ============ */
+.hm-groups{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:28px; padding-top:20px}
+.hm-grp{min-width:0; padding-left:10px}
+.hm-grp h3{margin:0 0 6px; font-family:var(--hm-cond); font-weight:700; font-size:19px;
+  text-transform:uppercase; letter-spacing:.01em; color:var(--bone)}
+.hm-grp-cols{display:grid; grid-template-columns:1fr 22px 30px; gap:6px; padding:0 0 5px 22px;
+  font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--dim);
+  border-bottom:1px solid var(--hm-rule)}
+.hm-grp-cols span:not(:first-child){text-align:right}
+.hm-grp ol{list-style:none; margin:0; padding:0}
+.hm-grp li{position:relative; border-bottom:1px solid var(--hm-rule-soft)}
+.hm-grp li a{display:grid; grid-template-columns:16px minmax(0,1fr) 22px 30px; gap:6px; align-items:center;
+  min-height:38px; font-size:15px; color:var(--muted); transition:background .15s, color .15s}
+.hm-grp li a:hover{background:rgba(255,255,255,.035); color:var(--bone)}
+.hm-grp .pos{font-variant-numeric:tabular-nums; color:var(--dim); font-size:13.5px}
+.hm-grp .tn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--bone); font-weight:500}
+.hm-grp .j{text-align:right; font-variant-numeric:tabular-nums; color:var(--dim); font-size:14px}
+.hm-grp .pt{text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--bone)}
+.hm-grp .pe{text-align:right; grid-column:3 / 5; font-variant-numeric:tabular-nums; color:var(--dim); font-size:14px}
+.hm-grp li.lead .tn{font-weight:600}
+.hm-grp li.lead .pt{color:var(--gold)}
+/* repère de zone : un simple filet vertical */
+.hm-grp li::before{content:""; position:absolute; left:-10px; top:9px; bottom:9px; width:2px; border-radius:1px}
+.hm-grp li.z-or::before{background:var(--gold)}
+.hm-grp li.z-ar::before{background:var(--silver); opacity:.7}
+.hm-grp li.z-out::before{background:var(--red); opacity:.55}
+/* avant le tirage (chapeaux) */
+.hm-grp li a:has(.pe){grid-template-columns:minmax(0,1fr) 44px}
+.hm-grp li a:has(.pe) .pe{grid-column:auto}
+
+.hm-key{display:flex; flex-wrap:wrap; gap:6px 18px; margin:14px 0 0; font-size:13.5px; color:var(--dim)}
+.hm-key .k{display:inline-flex; align-items:center; gap:7px}
+.hm-key .k::before{content:""; width:10px; height:2px; border-radius:1px}
+.hm-key .k.z-or::before{background:var(--gold)}
+.hm-key .k.z-ar::before{background:var(--silver)}
+.hm-key .k.z-out::before{background:var(--red)}
+.hm-key .note{margin-left:auto}
+
+/* ============ 4. CHIFFRES CLÉS ============ */
+.hm-figures{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin:0; padding-top:22px}
+.hm-fig{padding:0 24px; border-left:1px solid var(--hm-rule); min-width:0}
+.hm-fig:first-child{padding-left:0; border-left:none}
+.hm-fig dt{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--dim)}
+.hm-fig dd{margin:8px 0 0; display:flex; flex-direction:column; gap:4px}
+.hm-fig .v{font-family:var(--hm-cond); font-weight:700; font-size:46px; line-height:1;
+  font-variant-numeric:tabular-nums; color:var(--bone); white-space:nowrap}
+.hm-fig .v small{font-size:22px; font-weight:600; color:var(--dim)}
+.hm-fig .s{font-size:14.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hm-fig:last-child .v{font-size:30px; padding-top:10px}
+.hm-bar{display:block; height:3px; margin-top:6px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; max-width:180px}
+.hm-bar i{display:block; height:100%; background:var(--gold)}
+
+/* ============ 5. NAVIGATION ============ */
+.hm-index{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:32px;
+  border-top:1px solid var(--hm-rule)}
+.hm-index a{display:flex; flex-direction:column; gap:3px; padding:18px 0 20px;
+  border-bottom:1px solid var(--hm-rule); min-height:44px}
+.hm-index .n{font-family:var(--hm-cond); font-weight:700; font-size:24px; line-height:1.1;
+  text-transform:uppercase; color:var(--bone); transition:color .15s}
+.hm-index .n::after{content:"→"; display:inline-block; margin-left:8px; font-weight:500; color:var(--dim);
+  transition:transform .15s, color .15s}
+.hm-index .d{font-size:14.5px; color:var(--muted)}
+.hm-index a:hover .n{color:var(--gold)}
+.hm-index a:hover .n::after{transform:translateX(4px); color:var(--gold)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1180px){
+  .hm-groups{grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:26px}
 }
-.hero-row{display:flex; align-items:center; gap:24px; flex-wrap:wrap; position:relative; z-index:1}
-.hero-logo{flex:0 0 auto; filter:drop-shadow(0 8px 24px rgba(232,178,58,.25));
-  animation:float 5s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.hero-titles{flex:1 1 280px; min-width:0}
-.hero-kicker{font-family:var(--ff-head); font-weight:500; text-transform:uppercase;
-  letter-spacing:6px; font-size:13px; color:var(--muted)}
-.hero-title{font-family:var(--ff-disp); font-size:var(--fs-hero); line-height:.92;
-  letter-spacing:1px; margin:6px 0 4px}
-.hero-title .a{color:var(--bone)} .hero-title .b{color:var(--gold)}
-.hero-tag{font-family:var(--ff-head); font-weight:500; text-transform:uppercase;
-  letter-spacing:3px; font-size:clamp(13px,2.4vw,17px); color:var(--gold-lt)}
-.hero-live{margin-left:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:7px;
-  font-family:var(--ff-head); text-transform:uppercase; letter-spacing:1px; font-size:12px;
-  color:var(--teal); border:1px solid var(--line); border-radius:20px; padding:5px 11px;
-  background:#0E1830}
-.hero-live .pulse{width:8px; height:8px; border-radius:50%; background:var(--teal);
-  animation:pulse 1.8s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,199,44,.5)}70%{box-shadow:0 0 0 9px rgba(255,199,44,0)}100%{box-shadow:0 0 0 0 rgba(255,199,44,0)}}
-
-/* ---------- GRILLE MATCHS DU JOUR ---------- */
-.home-duo{display:grid; grid-template-columns:1fr 1fr; gap:14px}
-@media (max-width:720px){.home-duo{grid-template-columns:1fr}}
-.home-duo .card{padding:14px}
-.duo-lab{font-family:var(--ff-head); font-weight:500; text-transform:uppercase;
-  letter-spacing:2px; font-size:12px; color:var(--muted); margin:0 0 10px;
-  display:flex; align-items:center; gap:8px}
-.duo-lab::before{content:""; width:7px; height:14px; background:var(--gold); border-radius:2px}
-.duo-empty{color:var(--dim); font-size:15px; padding:14px 4px}
-
-/* ---------- ACCÈS RAPIDE ---------- */
-.quick{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
-.qk{
-  display:flex; flex-direction:column; gap:6px; padding:18px 16px;
-  border:1px solid var(--line); border-radius:var(--radius-sm);
-  background:linear-gradient(180deg,var(--panel),var(--panel-2));
-  transition:transform .16s var(--ease), border-color .16s, box-shadow .16s;
+@media (max-width:760px){
+  .hm-sec{margin-top:38px}
+  .hm-head{flex-wrap:wrap; gap:14px; padding:22px 0 18px}
+  .hm-logo{width:44px}
+  .hm-title{font-size:40px}
+  .hm-meta{font-size:14px}
+  .hm-status{margin:2px 0 0; width:100%}
+  .hm-fixtures{grid-template-columns:1fr}
+  .hm-fix, .hm-fix + .hm-fix{padding:20px 0 18px; border-left:none}
+  .hm-fix + .hm-fix{border-top:1px solid var(--hm-rule)}
+  .hm-tn{font-size:20px}
+  .hm-score{font-size:38px}
+  .hm-match{gap:10px}
+  /* groupes : défilement horizontal, un groupe par "page" */
+  .hm-groups{display:flex; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory;
+    margin:0 -14px; padding:20px 14px 6px; scrollbar-width:none}
+  .hm-groups::-webkit-scrollbar{display:none}
+  .hm-grp{flex:0 0 80%; scroll-snap-align:start}
+  .hm-key .note{margin-left:0; width:100%}
+  .hm-figures{grid-template-columns:1fr 1fr; row-gap:22px}
+  .hm-fig{padding:0 0 0 18px}
+  .hm-fig:nth-child(odd){padding-left:0; border-left:none}
+  .hm-fig .v{font-size:40px}
+  .hm-index{grid-template-columns:1fr}
 }
-.qk:hover{transform:translateY(-4px); border-color:var(--gold-dp);
-  box-shadow:0 12px 28px rgba(0,0,0,.35)}
-.qk .qi{font-size:22px}
-.qk .qt{font-family:var(--ff-head); font-weight:600; text-transform:uppercase;
-  letter-spacing:1px; font-size:14px}
-.qk .qs{font-size:13px; color:var(--muted)}
-.qk .qa{margin-top:4px; font-family:var(--ff-head); font-size:11px; letter-spacing:1px;
-  text-transform:uppercase; color:var(--gold)}
+@media (prefers-reduced-motion:reduce){ .hm-status.live .hm-dot{animation:none} }
 
-/* --- refresh app --- */
-.hero{border-radius:var(--radius)}
-.hero-logo{animation:none}
-.qk{min-height:96px; border-radius:var(--radius-sm); background:var(--panel)}
-.qk:active{transform:scale(.97)}
-.quick{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px}
-@media (max-width:480px){ .quick{grid-template-columns:1fr 1fr} }
-
-/* ---------- WINTER CUP : leaders des groupes ---------- */
-.leaders{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px}
-@media (max-width:900px){ .leaders{grid-template-columns:repeat(2,minmax(0,1fr))} }
-.ld{display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px;
-  border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel); text-align:center; min-width:0}
-.ld .tb{justify-content:center; max-width:100%}
-.ld-g{font-family:var(--ff-head); text-transform:uppercase; letter-spacing:2px; font-size:12px; color:var(--muted)}
-.ld-g b{color:var(--gold); font-size:15px}
-.ld-pts{font-family:var(--ff-head); font-weight:700; font-size:20px; color:var(--gold)}
-.ld-sub{font-size:13px; color:var(--muted)}
-.hero-logo img{width:96px; height:auto}
+/* --- correctifs mobile --- */
+.hm{overflow-x:clip}
+.hm-id{flex:1 1 0}
+@media (max-width:760px){
+  .hm-head{flex-wrap:wrap}
+  .hm-logo{order:0}
+  .hm-meta span:nth-child(3){display:none}
+  .hm-fig:last-child .v{font-size:24px; padding-top:6px; white-space:normal}
+}
+.hm-groups.pots{grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:22px}
+.hm-key .note:only-child{margin-left:0}
+@media (max-width:1180px){ .hm-groups.pots{grid-template-columns:repeat(3, minmax(0,1fr))} }
+@media (max-width:760px){ .hm-groups.pots{display:flex} }
