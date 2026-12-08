@@ -55,22 +55,22 @@
       var pots = {};
       s.teams.forEach(function (t) { (pots[t.pot] = pots[t.pot] || []).push(t); });
       return Object.keys(pots).sort().map(function (p) {
-        return '<div class="hm-grp"><h3>Chapeau ' + p + "</h3><ol>" +
+        return '<div class="hm-grp"><h3><span class="gl">' + p + "</span>Chapeau " + p + "</h3><ol>" +
           pots[p].slice().sort(function (a, b) { return b.pe - a.pe; }).map(function (t) {
-            return '<li><a href="equipes.html#t' + t.id + '"><span class="tn">' + esc(t.name) + '</span><span class="pe">' + t.pe + "</span></a></li>";
+            return '<li><a href="equipes.html#t' + t.id + '">' + C.logoSVG(t, 22) + '<span class="tn">' + esc(t.name) + '</span><span class="pe">' + t.pe + "</span></a></li>";
           }).join("") + "</ol></div>";
       }).join("");
     }
     var q = Logic.qualification(s.teams, s.matches);
     return Logic.GROUPS.map(function (g) {
       var rows = q.groups[g];
-      return '<div class="hm-grp"><h3>Groupe ' + g + '</h3>' +
+      return '<div class="hm-grp"><h3><span class="gl">' + g + '</span>Groupe ' + g + '</h3>' +
         '<div class="hm-grp-cols" aria-hidden="true"><span>Équipe</span><span>J</span><span>Pts</span></div><ol>' +
         rows.map(function (r, i) {
           var t = byId[r.id];
           return '<li class="' + ZC[Logic.zoneOf(q, r.id)] + (i === 0 && r.j ? " lead" : "") + '">' +
             '<a href="equipes.html#t' + t.id + '"><span class="pos">' + (i + 1) + '</span>' +
-            '<span class="tn">' + esc(t.name) + "</span>" +
+            C.logoSVG(t, 22) + '<span class="tn">' + esc(t.name) + "</span>" +
             '<span class="j">' + r.j + "</span>" +
             '<span class="pt">' + r.pts + "</span></a></li>";
         }).join("") + "</ol></div>";
@@ -108,8 +108,9 @@
 
     /* 4. chiffres clés */
     var pct = sum.totalMatches ? Math.round(sum.played / sum.totalMatches * 100) : 0;
+    var FI = { "Matchs joués": "calendar", "Buts marqués": "ball", "Meilleur bilan": "crown", "Dernière mise à jour": "refresh" };
     function fig(label, value, sub, extra) {
-      return '<div class="hm-fig"><dt>' + label + "</dt><dd><span class=\"v\">" + value + "</span>" +
+      return '<div class="hm-fig"><dt>' + I(FI[label] || "info", 16) + label + "</dt><dd><span class=\"v\">" + value + "</span>" +
         (sub ? '<span class="s">' + sub + "</span>" : "") + (extra || "") + "</dd></div>";
     }
     U.$("h-figures").innerHTML =

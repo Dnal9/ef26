@@ -177,3 +177,136 @@
 .hm-key .note:only-child{margin-left:0}
 @media (max-width:1180px){ .hm-groups.pots{grid-template-columns:repeat(3, minmax(0,1fr))} }
 @media (max-width:760px){ .hm-groups.pots{display:flex} }
+
+/* ============================================================
+   VERSION « CHALEUREUSE » : bandeau, ambiance hiver, relief
+   (même structure, on rajoute de la profondeur)
+   ============================================================ */
+.hm{--hm-card:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015)), #0F1629;
+    --hm-card-b:rgba(255,255,255,.08);
+    --hm-card-s:0 1px 0 rgba(255,255,255,.05) inset, 0 14px 34px rgba(0,0,0,.4)}
+
+/* ---- 1. grand bandeau ---- */
+.hm-head{position:relative; overflow:hidden; margin-top:18px; padding:34px 34px; gap:26px;
+  border:1px solid rgba(245,195,68,.25); border-radius:22px;
+  background:
+    radial-gradient(520px 300px at 8% 0%, rgba(169,214,255,.20), transparent 62%),
+    radial-gradient(460px 300px at 100% 100%, rgba(245,195,68,.16), transparent 60%),
+    linear-gradient(150deg, #17244F 0%, #0F1836 55%, #0B1229 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 26px 60px rgba(0,0,0,.5)}
+.hm-head::after{ /* neige */
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.55;
+  background-image:
+    radial-gradient(1.6px 1.6px at 30px 40px, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 140px 110px, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(2px 2px at 230px 60px, rgba(169,214,255,.6), transparent 60%),
+    radial-gradient(1.2px 1.2px at 90px 170px, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1.6px 1.6px at 300px 150px, rgba(255,255,255,.4), transparent 60%);
+  background-size:340px 220px}
+.hm-head > *{position:relative; z-index:1}
+.hm-logo{width:110px; filter:drop-shadow(0 14px 30px rgba(245,195,68,.35))}
+.hm-kicker{margin:0 0 6px; font-family:var(--hm-cond); font-weight:600; font-size:15px; text-transform:uppercase;
+  letter-spacing:.14em; color:var(--ice)}
+.hm-title{font-size:70px; line-height:.88}
+.hm-title span{background:linear-gradient(180deg, #FFF1C2 0%, var(--gold) 55%, #C1891A 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent}
+.hm-meta{margin-top:12px; font-size:16px; color:#C9D3E4}
+.hm-status{align-self:flex-start; padding:8px 14px; border-radius:999px; font-size:14px;
+  background:rgba(7,11,22,.45); border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.hm-status.live{border-color:rgba(245,195,68,.45)}
+.hm-status.soon{border-color:rgba(169,214,255,.4)}
+
+/* ---- titres de section : plus chaleureux ---- */
+.hm-sec-head{border-bottom:none; padding-bottom:14px}
+.hm-sec-head h2{display:flex; align-items:center; gap:10px; font-size:28px}
+.hm-sec-head h2::before{content:""; width:5px; height:24px; border-radius:3px;
+  background:linear-gradient(180deg, var(--gold-lt), var(--gold-dp))}
+
+/* ---- 2. à l'affiche : deux cartes ---- */
+.hm-fixtures{gap:16px}
+.hm-fix, .hm-fix + .hm-fix{padding:22px 24px 20px; border:1px solid var(--hm-card-b); border-radius:18px;
+  background:var(--hm-card); box-shadow:var(--hm-card-s)}
+.hm-fix:first-child{border-color:rgba(245,195,68,.3);
+  background:radial-gradient(360px 160px at 50% 0%, rgba(245,195,68,.10), transparent 70%), var(--hm-card)}
+.hm-fix h3{color:var(--gold)}
+.hm-fix + .hm-fix h3{color:var(--muted)}
+.hm-team .tb-logo{width:38px !important; height:38px !important; border-radius:10px}
+.hm-score b:first-child, .hm-score b:last-child{color:var(--bone)}
+.hm-match:has(.home.lost) .hm-score b:last-child,
+.hm-match:has(.away.lost) .hm-score b:first-child{color:var(--gold)}
+.hm-vs{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0;
+  border-radius:50%; border:1px solid rgba(245,195,68,.35); color:var(--gold); font-size:16px;
+  background:rgba(245,195,68,.08)}
+
+/* ---- 3. groupes : cartes avec écussons ---- */
+.hm-groups{column-gap:14px; row-gap:14px; padding-top:4px}
+.hm-grp{padding:14px 14px 8px 20px; border:1px solid var(--hm-card-b); border-radius:16px;
+  background:var(--hm-card); box-shadow:var(--hm-card-s); transition:transform .2s cubic-bezier(.16,1,.3,1), border-color .2s}
+@media (hover:hover){ .hm-grp:hover{transform:translateY(-2px); border-color:rgba(245,195,68,.3)} }
+.hm-grp h3{display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:18px}
+.hm-grp h3 .gl{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px;
+  font-size:17px; color:var(--gold); background:rgba(245,195,68,.12); border:1px solid rgba(245,195,68,.35)}
+.hm-grp-cols{padding-left:46px}
+.hm-grp li a{grid-template-columns:14px 22px minmax(0,1fr) 20px 26px; gap:7px; min-height:40px}
+.hm-grp li a .tb-logo{border-radius:6px}
+.hm-grp li::before{left:-12px}
+.hm-grp li:last-child{border-bottom:none}
+.hm-grp li a:has(.pe){grid-template-columns:22px minmax(0,1fr) 40px}
+.hm-groups.pots{column-gap:12px}
+
+/* ---- 4. chiffres clés : cartes ---- */
+.hm-figures{gap:14px; padding-top:4px}
+.hm-fig, .hm-fig:first-child{padding:18px 20px; border:1px solid var(--hm-card-b); border-left:1px solid var(--hm-card-b);
+  border-radius:16px; background:var(--hm-card); box-shadow:var(--hm-card-s); position:relative; overflow:hidden}
+.hm-fig::before{content:""; position:absolute; left:0; right:0; top:0; height:2px;
+  background:linear-gradient(90deg, var(--gold), transparent 75%)}
+.hm-fig:nth-child(2)::before{background:linear-gradient(90deg, var(--ice), transparent 75%)}
+.hm-fig:nth-child(4)::before{background:linear-gradient(90deg, rgba(255,255,255,.35), transparent 75%)}
+.hm-fig dt{display:flex; align-items:center; gap:7px}
+.hm-fig dt .ico{color:var(--gold)}
+.hm-fig:nth-child(2) dt .ico{color:var(--ice)}
+.hm-fig:nth-child(3) .v{color:var(--gold)}
+
+/* ---- 5. navigation : tuiles ---- */
+.hm-index{gap:14px; border-top:none}
+.hm-index a{display:grid; grid-template-columns:44px 1fr; grid-template-rows:auto auto; column-gap:14px; align-items:center;
+  padding:16px 18px; border:1px solid var(--hm-card-b); border-radius:16px; background:var(--hm-card); box-shadow:var(--hm-card-s);
+  transition:transform .2s cubic-bezier(.16,1,.3,1), border-color .2s}
+.hm-index .hi{grid-row:1 / 3; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:12px;
+  color:var(--gold); background:rgba(245,195,68,.10); border:1px solid rgba(245,195,68,.25)}
+.hm-index .n{font-size:21px}
+.hm-index .d{font-size:14px}
+@media (hover:hover){ .hm-index a:hover{transform:translateY(-3px); border-color:rgba(245,195,68,.4)} }
+
+/* ---- mobile ---- */
+@media (max-width:760px){
+  .hm-head{padding:22px 20px; gap:16px; border-radius:18px}
+  .hm-logo{width:72px}
+  .hm-kicker{font-size:12px}
+  .hm-title{font-size:46px}
+  .hm-status{width:auto}
+  .hm-fixtures{gap:12px}
+  .hm-team .tb-logo{width:32px !important; height:32px !important}
+  .hm-groups{gap:12px; padding:4px 14px 8px}
+  .hm-grp{flex:0 0 82%}
+  .hm-figures{gap:12px}
+  .hm-fig, .hm-fig:first-child, .hm-fig:nth-child(odd){padding:16px}
+  .hm-index{gap:10px}
+}
+/* plus de place pour les noms : on masque la colonne J dans l'aperçu */
+.hm-grp .j, .hm-grp-cols span:nth-child(2){display:none}
+.hm-grp li a{grid-template-columns:12px 22px minmax(0,1fr) 24px; gap:7px}
+.hm-grp-cols{grid-template-columns:1fr 24px; padding-left:44px}
+.hm-grp{padding:14px 12px 8px 18px}
+.hm-grp .tn{font-size:14.5px}
+@media (max-width:760px){
+  .hm-meta{flex-direction:column; gap:2px; font-size:14.5px; margin-top:8px}
+  .hm-meta span + span::before{display:none}
+  .hm-title{font-size:44px}
+  .hm-tn{font-size:17px; white-space:normal; overflow-wrap:anywhere; line-height:1.15}
+  .hm-team{gap:8px}
+  .hm-team .tb-logo{width:28px !important; height:28px !important}
+  .hm-score{font-size:34px; gap:6px}
+  .hm-vs{width:38px; height:38px; font-size:14px}
+}
