@@ -77,7 +77,7 @@
   });
 
   /* ---------- vainqueurs finaux (Coupe d'Or / Coupe d'Argent) ---------- */
-  var archive = null, odds = null, oddsKey = "", oddsBusy = false;
+  var archive = null, odds = null, oddsKey = "", oddsBusy = false, evo = [], histBonus = null;
   var HIST_BONUS = { champion: 0.25, finale: 0.2, demi: 0.15, quart: 0.1, barrage: 0.05, groupe: 0 };
   ARCHIVE.load(function (a) { archive = a; oddsKey = ""; render(); });
 
@@ -104,6 +104,19 @@
       var bonus = {};
       s.teams.forEach(function (t) { var f = fcOf(stages, t); bonus[t.id] = f ? HIST_BONUS[f.stage] || 0 : 0; });
       odds = Logic.titleOdds(s.teams, s.matches, s.bracket.winners, { runs: 1200, bonus: bonus });
+      /* évolution du favori : l'état du tournoi après chaque journée complète */
+      evo = [];
+      for (var k = 0; k <= 5; k++) {
+        var dayDone = k === 0 || s.matches.filter(function (m) { return m.journee === k; }).every(function (m) { return m.status === "termine"; });
+        if (!dayDone) break;
+        var ms = s.matches.map(function (m) { return m.journee <= k ? m : { id: m.id, journee: m.journee, group: m.group, homeId: m.homeId, awayId: m.awayId, scoreHome: null, scoreAway: null, status: "a_venir" }; });
+        var current = !s.matches.some(function (m) { return m.journee > k && m.status === "termine"; });
+        var o = current ? odds : Logic.titleOdds(s.teams, ms, {}, { runs: 600, bonus: bonus });
+        var pj = Logic.projectTournament(s.teams, ms, current ? s.bracket.winners : {}, { bonus: bonus });
+        var top = function (cup) { var id = pj[cup].winner; return { id: id, p: id != null ? o[id][cup] : null }; };
+        evo.push({ label: k === 0 ? "Avant J1" : "Après J" + k, or: top("or"), argent: top("argent") });
+      }
+      histBonus = bonus;
       oddsKey = key; oddsBusy = false; render();
     }, 30);
   }
@@ -184,7 +197,7 @@
           '<p class="pr-lock">' + status + "</p>" +
         "</div></div>" +
       (mine != null && byId[mine] ? fiche(s, byId[mine], byId, stages, cup) : "") +
-      aiBlock(s, cup, champ, cups) +
+      '<div class="pr-ai-row">' + aiBlock(s, cup, champ, cups) + liveBlock(s, cup, byId) + "</div>" +
       '<div class="pr-favs">' +
         '<div><p class="pr-sub">Favoris selon les stats</p>' + (statTop.length ? bars(statTop, function (id) { return odds[id][cup]; }, maxStat) : '<p class="pr-mini">' + (s.matches.length ? "Calcul en cours…" : "Après le tirage") + "</p>") + "</div>" +
         '<div><p class="pr-sub">Favoris de la communauté · ' + total + " vote" + (total > 1 ? "s" : "") + "</p>" + (total ? bars(comTop, function (id) { return votes[id] / total * 100; }, 100, true) : '<p class="pr-mini">Aucun vote pour l\'instant</p>') + "</div>" +
@@ -204,11 +217,36 @@
         '<p class="why">' + esc(WC.aiPicks[cup].why) + "</p></div></div></div>";
   }
 
+  function liveBlock(s, cup, byId) {
+    if (!s.matches.length) return "";
+    var proj = Logic.projectTournament(s.teams, s.matches, s.bracket.winners, { bonus: histBonus || {} });
+    var res = proj[cup], t = res.winner != null ? byId[res.winner] : null;
+    if (!t) return "";
+    var played = s.matches.filter(function (m) { return m.status === "termine"; }).length;
+    var o = odds && odds[t.id];
+    var pos = proj.q.pos[t.id];
+    var path = res.path.map(function (st) {
+      var opp = byId[st.opp];
+      return '<li class="' + (st.real ? "real" : "") + '"><span class="r">' + st.round + "</span>" + (opp ? C.logoSVG(opp, 18) + '<span class="o">' + esc(opp.name) + "</span>" : "") + "</li>";
+    }).join("");
+    var trend = evo.length > 1 || (evo.length === 1 && played === 0) ? '<p class="pr-sub">Favori après chaque journée</p><ol class="pr-evo">' + evo.map(function (e) {
+      var f = byId[e[cup].id];
+      return "<li><span class=\"l\">" + e.label + "</span>" + (f ? C.logoSVG(f, 18) + '<span class="o">' + esc(f.name) + "</span><b>" + pct(e[cup].p) + "</b>" : "") + "</li>";
+    }).join("") + "</ol>" : "";
+    return '<div class="pr-ai live">' +
+      '<p class="pr-ai-h"><span class="pr-ai-tag live">Simulation en direct</span><span class="pr-live-st">' +
+        (played ? played + " / " + s.matches.length + " matchs joués" : "avant le 1er match") + "</span></p>" +
+      '<div class="pr-ai-b">' + C.logoSVG(t, 40) +
+        '<div><p class="nm">' + esc(t.name) + (o ? " <i>" + pct(cup === "or" ? o.or : o.argent) + " de chances</i>" : "") + "</p>" +
+        '<p class="why">Fin de groupe prévue : <b>' + (pos != null ? (pos === 0 ? "1er" : (pos + 1) + "ᵉ") : "—") + " du groupe " + t.group + "</b>. Parcours prévu :</p>" +
+        '<ul class="pr-path">' + path + "</ul></div></div>" + trend + "</div>";
+  }
+
   function renderChamp(s, byId) {
     var stages = archive ? ARCHIVE.fcStages(archive) : null;
     ensureOdds(s, stages);
     U.$("pr-champ").innerHTML = cupCard(s, byId, stages, "or") + cupCard(s, byId, stages, "argent") +
-      '<p class="px-note pr-how">Chances calculées en simulant 1 200 fois la fin du tournoi : groupes restants puis les deux coupes. Elles tiennent compte de la PE, des points déjà pris et du parcours au Final Chapter.</p>';
+      '<p class="px-note pr-how">Simulation en direct : chaque match restant est joué un par un avec le résultat le plus probable, puis les coupes tour par tour. Les chances viennent de 1 200 simulations complètes. Tout se recalcule à chaque score saisi, en tenant compte de la PE, des points déjà pris et du parcours au Final Chapter.</p>';
   }
   U.$("pr-champ").addEventListener("change", function (e) {
     var sel = e.target.closest("select[data-cup]"); if (!sel) return;

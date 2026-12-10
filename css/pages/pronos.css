@@ -156,3 +156,23 @@
 .pr-ai-b .why{margin:0 !important; font-size:15px; line-height:1.5}
 .pr-rank tr.ai td{background:rgba(191,224,255,.05)}
 .pr-rank .you.ia{background:var(--ice); color:#0B1A2C}
+
+/* ---- simulation en direct ---- */
+.pr-ai-row{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px}
+.pr-ai-row .pr-ai{margin-top:0}
+.pr-ai.live{border-color:rgba(52,199,89,.32); background:radial-gradient(320px 120px at 100% 0%, rgba(52,199,89,.10), transparent 70%), rgba(255,255,255,.02)}
+.pr-ai-tag.live{background:var(--green); color:#0E1F12; display:inline-flex; align-items:center; gap:6px}
+.pr-ai-tag.live::before{content:""; width:7px; height:7px; border-radius:50%; background:#0E1F12; animation:prPulse 1.6s infinite}
+@keyframes prPulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pr-ai-tag.live::before{animation:none}}
+.pr-live-st{font-size:13px; color:var(--muted)}
+.pr-ai-b .why b{color:var(--bone)}
+.pr-path, .pr-evo{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.pr-path li, .pr-evo li{display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:9px; background:#121A30; border:1px solid var(--px-b); font-size:13.5px; min-width:0}
+.pr-path .r, .pr-evo .l{font:700 12.5px var(--px-cond); text-transform:uppercase; color:var(--dim)}
+.pr-path .o, .pr-evo .o{color:var(--bone); font-weight:600; white-space:nowrap}
+.pr-path li.real{border-color:rgba(52,199,89,.5)}
+.pr-path li .tb-logo, .pr-evo li .tb-logo{border-radius:5px; flex:0 0 auto}
+.pr-evo b{font:700 13.5px var(--px-cond); color:var(--green)}
+.pr-ai.live .pr-sub{margin-top:12px !important}
+@media (max-width:860px){ .pr-ai-row{grid-template-columns:1fr} }
