@@ -36,7 +36,9 @@
     editions: [
       { n: 3, name: "Winter Cup", when: "Décembre 2026", path: "wintercup", current: true },
       { n: 2, name: "Final Chapter", when: "2026", path: "tournament", url: "final-chapter/index.html" },
-      { n: 1, name: "1ʳᵉ édition", when: "", champion: "", note: "Résultats non archivés sur le site" }
+      { n: 1, name: "Édition originale", when: "", champion: "Marc",
+        demi: ["Alan", "Karl E", "Daniel"],   // dernier carré avec le champion (finaliste non précisé)
+        note: "Seul le dernier carré est archivé" }
     ],
 
     /* barème du classement cumulé (Palmarès) */

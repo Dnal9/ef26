@@ -144,3 +144,4 @@
   .pm-table .hide-m{display:none}
   .pm-table th, .pm-table td{padding:10px 8px}
 }
+.pm-ed .sub.dim{color:var(--dim); font-size:13.5px; margin-top:4px}

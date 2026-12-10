@@ -58,7 +58,11 @@
             '<p class="sub">Demi-finales : ' + (who("demi").join(", ") || "—") + "</p>"
           : '<p class="sub">' + (archiveDone ? "Archive indisponible" : "Chargement…") + "</p>";
       } else {
-        body = e.champion ? '<p class="champ">' + I("trophy", 18) + " " + esc(e.champion) + "</p>" : '<p class="sub">' + esc(e.note || "") + "</p>";
+        body = e.champion
+          ? '<p class="champ">' + I("trophy", 18) + " " + esc(e.champion) + "</p>" +
+            (e.demi && e.demi.length ? '<p class="sub">Dernier carré : ' + e.demi.map(esc).join(", ") + "</p>" : "") +
+            (e.note ? '<p class="sub dim">' + esc(e.note) + "</p>" : "")
+          : '<p class="sub">' + esc(e.note || "") + "</p>";
       }
       return '<article class="pm-ed' + (e.current ? " current" : "") + '">' +
         '<p class="n">' + e.n + (e.n === 1 ? "ʳᵉ" : "ᵉ") + " édition</p>" +
@@ -76,6 +80,11 @@
       if (stage === "champion" || stage === "finale") p.finals++;
       if (pts > p.bestPts) { p.bestPts = pts; p.best = LBL[stage] + " (" + ed + ")"; }
     }
+    WC.editions.forEach(function (e) {
+      if (e.path || !e.champion) return;            // éditions sans archive Firebase
+      add(WC.normName(e.champion), e.champion, "champion", P.champion, e.n + "ʳᵉ");
+      (e.demi || []).forEach(function (n) { add(WC.normName(n), n, "demi", P.demi, e.n + "ʳᵉ"); });
+    });
     Object.keys(fc).forEach(function (k) { var x = fc[k]; add(k, x.name, x.stage, P[x.stage] || 0, "FC"); });
     Object.keys(wc.stages).forEach(function (k) { var x = wc.stages[k]; add(k, x.name, x.stage, x.pts, "WC"); });
     var list = Object.keys(all).map(function (k) { return all[k]; })
