@@ -14,8 +14,37 @@
 .pr-hint{flex:1 0 100%; margin:2px 0 0 !important; font-size:14.5px}
 .pr-hint b{color:var(--gold)}
 
-/* ---- champion ---- */
-.pr-champ{background:radial-gradient(420px 180px at 0% 0%, rgba(245,195,68,.14), transparent 70%), var(--px-card)}
+/* ---- vainqueurs finaux ---- */
+.pr-champ{display:grid; gap:16px}
+.pr-cup.gold{background:radial-gradient(420px 180px at 0% 0%, rgba(245,195,68,.14), transparent 70%), var(--px-card)}
+.pr-cup.silver{background:radial-gradient(420px 180px at 0% 0%, rgba(200,211,224,.10), transparent 70%), var(--px-card)}
+.pr-cup-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
+.pr-cup-h h3{margin:0 !important}
+.pr-bonus{padding:3px 9px; border-radius:8px; font:700 14px var(--px-cond); color:var(--gold); background:rgba(245,195,68,.1); border:1px solid rgba(245,195,68,.3)}
+.pr-cup.silver .pr-bonus{color:var(--silver); background:rgba(200,211,224,.08); border-color:rgba(200,211,224,.3)}
+.pr-how{margin-top:0}
+.pr-fiche{margin-top:16px; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.03); border:1px solid var(--px-b)}
+.pr-facts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px}
+.pr-facts p{margin:0 !important; display:flex; flex-direction:column; gap:2px}
+.pr-facts span{font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--dim)}
+.pr-facts b{font:700 22px var(--px-cond); color:var(--bone) !important; line-height:1.1}
+.pr-facts i{font-style:normal; font-size:13px; color:var(--muted)}
+.pr-facts .hl b{color:var(--gold) !important}
+.pr-cup.silver .pr-facts .hl b{color:var(--silver) !important}
+.pr-fiche .pr-sub{margin-top:14px !important}
+.pr-cal{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:6px}
+.pr-cal li{display:flex; align-items:center; gap:8px; min-width:0; padding:7px 10px; border-radius:10px; background:#121A30; border:1px solid var(--px-b); font-size:14.5px}
+.pr-cal .j{font:700 13px var(--px-cond); color:var(--dim)}
+.pr-cal .tb-logo{flex:0 0 auto; border-radius:6px}
+.pr-cal .o{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--bone); font-weight:600}
+.pr-cal b{font:700 15px var(--px-cond); color:var(--bone)}
+.pr-cal li.w{border-color:rgba(52,199,89,.45)} .pr-cal li.w b{color:var(--green)}
+.pr-cal li.l{border-color:rgba(255,69,58,.4)} .pr-cal li.l b{color:var(--red)}
+.pr-favs{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:16px; padding-top:16px; border-top:1px solid var(--px-b)}
+.pr-favs > div{display:grid; gap:8px; align-content:start; min-width:0}
+.pr-mini{margin:0 !important; font-size:14px}
+.pr-cup.silver .pr-vote .bar i{background:linear-gradient(90deg, #8E99A8, var(--silver))}
+.pr-cup.silver .pr-q{border-color:rgba(200,211,224,.5); color:var(--silver)}
 .pr-champ-pick{display:flex; gap:18px; align-items:center}
 .pr-champ-pick .tb-logo{border-radius:16px; flex:0 0 auto}
 .pr-q{display:flex; align-items:center; justify-content:center; width:56px; height:56px; flex:0 0 auto; border-radius:16px;
@@ -26,9 +55,8 @@
 .pr-champ select:disabled{opacity:.6}
 .pr-lock{display:flex; align-items:center; gap:6px; margin:0 !important; font-size:14px}
 .pr-lock b{color:var(--gold)}
-.pr-votes{margin-top:18px; padding-top:16px; border-top:1px solid var(--px-b); display:grid; gap:8px}
 .pr-sub{margin:0 0 4px !important; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--dim) !important}
-.pr-vote{display:grid; grid-template-columns:26px minmax(80px, 150px) 1fr 44px; align-items:center; gap:10px}
+.pr-vote{display:grid; grid-template-columns:24px minmax(70px, 120px) 1fr 48px; align-items:center; gap:10px}
 .pr-vote .nm{font-weight:600; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .pr-vote .bar{height:8px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden}
 .pr-vote .bar i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, var(--gold-dp), var(--gold))}
@@ -107,5 +135,7 @@
   .pr-foot{grid-column:1 / -1}
   .pr-rank .hide-s{display:none}
   .pr-champ-pick{align-items:flex-start}
-  .pr-vote{grid-template-columns:26px minmax(60px,110px) 1fr 40px}
+  .pr-vote{grid-template-columns:24px minmax(60px,110px) 1fr 46px}
+  .pr-favs{grid-template-columns:1fr}
+  .pr-cal{grid-template-columns:1fr 1fr}
 }

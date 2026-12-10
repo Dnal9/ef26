@@ -1,9 +1,9 @@
 /* ============================================================
    WINTER CUP — js/pages/pronos.js : pronostics (pour le fun)
    Données dans Firebase, nœud « pronos » (séparé de « wintercup ») :
-     pronos/<uid> = { name, champ: idÉquipe, m: { idMatch: [dom, ext] }, upd }
+     pronos/<uid> = { name, champ: idÉquipe (Or), champA: idÉquipe (Argent), m: { idMatch: [dom, ext] }, upd }
    L'uid est tiré au hasard et gardé dans le navigateur (pas de compte).
-   Barème : score exact 3 pts · bon résultat 1 pt · champion d'Or 10 pts.
+   Barème : score exact 3 pts · bon résultat 1 pt · vainqueur Or 10 pts · vainqueur Argent 5 pts.
    ============================================================ */
 (function () {
   "use strict";
@@ -12,7 +12,7 @@
   Store.init();
 
   var esc = U.esc;
-  var PTS = { exact: 3, result: 1, champ: 10 };
+  var PTS = { exact: 3, result: 1, champ: 10, champA: 5 };
   var UID_KEY = "wc26_prono_uid", NAME_KEY = "wc26_prono_name";
   var uid = localStorage.getItem(UID_KEY);
   if (!uid) {
@@ -39,6 +39,7 @@
     if (ref) {
       var up = { name: myName, upd: patch.upd };
       if (patch.champ !== undefined) up.champ = patch.champ;
+      if (patch.champA !== undefined) up.champA = patch.champA;
       if (patch.m) Object.keys(patch.m).forEach(function (k) { up["m/" + k] = patch.m[k]; });
       ref.child(uid).update(up);
     }
@@ -58,9 +59,6 @@
     if (p[0] === m.scoreHome && p[1] === m.scoreAway) return PTS.exact;
     return res(p[0], p[1]) === res(m.scoreHome, m.scoreAway) ? PTS.result : 0;
   }
-  function orChampion(s) {
-    try { return Logic.brackets(s.teams, s.matches, s.bracket.winners).or.champion; } catch (e) { return null; }
-  }
 
   /* ---------- identité ---------- */
   var nameIn = U.$("pr-name");
@@ -78,47 +76,130 @@
     render();
   });
 
-  /* ---------- champion ---------- */
-  function renderChamp(s, byId) {
-    var box = U.$("pr-champ");
-    var mine = me().champ;
-    var locked = champLocked(s);
-    var votes = {}, total = 0;
-    Object.keys(all).forEach(function (k) {
-      var c = all[k] && all[k].champ;
-      if (c != null && byId[c]) { votes[c] = (votes[c] || 0) + 1; total++; }
-    });
-    var champ = orChampion(s);
-    var opts = '<option value="">Choisir une équipe…</option>' + s.teams.slice()
-      .sort(function (a, b) { return a.name.localeCompare(b.name, "fr", { sensitivity: "base" }); })
-      .map(function (t) { return '<option value="' + t.id + '"' + (+mine === t.id && mine != null ? " selected" : "") + ">" + esc(t.name) + (t.group ? " (groupe " + t.group + ")" : "") + "</option>"; }).join("");
-    var top = Object.keys(votes).sort(function (a, b) { return votes[b] - votes[a]; }).slice(0, 6);
+  /* ---------- vainqueurs finaux (Coupe d'Or / Coupe d'Argent) ---------- */
+  var archive = null, odds = null, oddsKey = "", oddsBusy = false;
+  var HIST_BONUS = { champion: 0.25, finale: 0.2, demi: 0.15, quart: 0.1, barrage: 0.05, groupe: 0 };
+  ARCHIVE.load(function (a) { archive = a; oddsKey = ""; render(); });
 
-    box.innerHTML =
+  function fcOf(stages, t) { return stages ? stages[WC.normName(t.name)] : null; }
+  function groupsDone(s) { return s.matches.length > 0 && s.matches.every(function (m) { return m.status === "termine"; }); }
+  function argentLocked(s) {
+    var w = s.bracket.winners || {};
+    return Date.now() > deadlineOf(s, "R1") || Object.keys(w).some(function (k) { return k.charAt(0) === "A" && w[k] != null; });
+  }
+  function cupsOf(s) { try { return Logic.brackets(s.teams, s.matches, s.bracket.winners); } catch (e) { return null; } }
+
+  /* chances de titre recalculées quand un score ou un vainqueur change */
+  function ensureOdds(s, stages) {
+    if (!s.matches.length) { odds = null; return; }
+    var key = JSON.stringify([s.matches.map(function (m) { return m.status === "termine" ? m.scoreHome + "-" + m.scoreAway : ""; }), s.bracket.winners, !!archive]);
+    if (key === oddsKey || oddsBusy) return;
+    oddsBusy = true;
+    setTimeout(function () {
+      var bonus = {};
+      s.teams.forEach(function (t) { var f = fcOf(stages, t); bonus[t.id] = f ? HIST_BONUS[f.stage] || 0 : 0; });
+      odds = Logic.titleOdds(s.teams, s.matches, s.bracket.winners, { runs: 1200, bonus: bonus });
+      oddsKey = key; oddsBusy = false; render();
+    }, 30);
+  }
+  function pct(v, exact) { return v == null ? "—" : !exact && v >= 99.5 && v < 100 ? "99 %" : v < 1 && v > 0 ? "< 1 %" : Math.round(v) + " %"; }
+  function ord(n) { return n === 1 ? "1er" : n + "ᵉ"; }
+
+  function fiche(s, t, byId, stages, cup) {
+    var f = fcOf(stages, t);
+    var peRank = s.teams.slice().sort(function (a, b) { return b.pe - a.pe; }).indexOf(t) + 1;
+    var o = odds && odds[t.id];
+    var cal = s.matches.filter(function (m) { return m.homeId === t.id || m.awayId === t.id; })
+      .sort(function (a, b) { return a.journee - b.journee; })
+      .map(function (m) {
+        var home = m.homeId === t.id, opp = byId[home ? m.awayId : m.homeId];
+        var cls = "", sc = "";
+        if (m.status === "termine") {
+          var gf = home ? m.scoreHome : m.scoreAway, ga = home ? m.scoreAway : m.scoreHome;
+          cls = gf > ga ? " w" : gf < ga ? " l" : " d"; sc = '<b>' + gf + "–" + ga + "</b>";
+        }
+        return '<li class="' + cls + '"><span class="j">J' + m.journee + "</span>" + (opp ? C.logoSVG(opp, 20) + '<span class="o">' + esc(opp.name) + "</span>" : "") + sc + "</li>";
+      }).join("");
+    return '<div class="pr-fiche">' +
+      '<div class="pr-facts">' +
+        '<p><span>Groupe</span><b>' + (t.group || "—") + "</b></p>" +
+        '<p><span>PE</span><b>' + t.pe + "</b><i>" + ord(peRank) + " sur " + s.teams.length + "</i></p>" +
+        '<p><span>Final Chapter</span><b>' + (f ? ARCHIVE.LABEL[f.stage] : archive ? "Nouveau" : "…") + "</b>" + (f && f.rank ? "<i>" + ord(f.rank) + " du championnat</i>" : "") + "</p>" +
+        (cup === "or"
+          ? '<p class="hl"><span>Qualif. Coupe d\'Or</span><b>' + (o ? pct(o.qualifOr) : "…") + "</b></p>" +
+            '<p class="hl"><span>Chances de titre</span><b>' + (o ? pct(o.or) : "…") + "</b></p>"
+          : '<p class="hl"><span>Chances de titre Argent</span><b>' + (o ? pct(o.argent) : "…") + "</b></p>") +
+      "</div>" +
+      (cal ? '<p class="pr-sub">Son calendrier de groupe</p><ul class="pr-cal">' + cal + "</ul>" : "") +
+    "</div>";
+  }
+
+  function cupCard(s, byId, stages, cup) {
+    var isOr = cup === "or", field = isOr ? "champ" : "champA", P = isOr ? PTS.champ : PTS.champA;
+    var mine = me()[field];
+    var locked = isOr ? champLocked(s) : argentLocked(s);
+    var cups = cupsOf(s), champ = cups ? (isOr ? cups.or.champion : cups.argent.champion) : null;
+    var pool = s.teams;
+    var restricted = !isOr && groupsDone(s) && cups;
+    if (restricted) pool = cups.q.argent.map(function (id) { return byId[id]; }).filter(Boolean);
+    var opts = '<option value="">Choisir une équipe…</option>' + pool.slice()
+      .sort(function (a, b) { return a.name.localeCompare(b.name, "fr", { sensitivity: "base" }); })
+      .map(function (t) { return '<option value="' + t.id + '"' + (mine != null && +mine === t.id ? " selected" : "") + ">" + esc(t.name) + (t.group ? " · groupe " + t.group : "") + "</option>"; }).join("");
+    if (restricted && mine != null && byId[mine] && pool.indexOf(byId[mine]) < 0)
+      opts += '<option value="' + mine + '" selected disabled>' + esc(byId[mine].name) + " (non qualifié)</option>";
+
+    var status;
+    if (champ != null) status = I("trophy", 14) + " Vainqueur : <b>" + esc(byId[champ].name) + "</b>" + (mine != null && +mine === champ ? " · +" + P + " pts pour toi !" : "");
+    else if (locked) status = I("lock", 14) + (isOr ? " Choix fermé depuis le début de la 1re journée" : " Choix fermé depuis le début de la Coupe d'Argent");
+    else if (restricted && mine != null && pool.indexOf(byId[mine]) < 0) status = I("info", 14) + " Ton équipe n'est pas en Coupe d'Argent : choisis-en une autre avant le " + WC.fmtDeadline(deadlineOf(s, "R1"));
+    else status = I("clock", 14) + " Modifiable jusqu'au " + WC.fmtDeadline(deadlineOf(s, isOr ? "J1" : "R1"));
+
+    /* favoris : stats et communauté */
+    var votes = {}, total = 0;
+    Object.keys(all).forEach(function (k) { var c = all[k] && all[k][field]; if (c != null && byId[c]) { votes[c] = (votes[c] || 0) + 1; total++; } });
+    function bars(list, val, lab, exact) {
+      return list.map(function (id) {
+        var t = byId[id], v = val(id);
+        return '<div class="pr-vote' + (mine != null && +id === +mine ? " me" : "") + '">' + C.logoSVG(t, 24) +
+          '<span class="nm">' + esc(t.name) + '</span><span class="bar"><i style="width:' + Math.min(100, v / lab * 100) + '%"></i></span><span class="pc">' + pct(v, exact) + "</span></div>";
+      }).join("");
+    }
+    var statTop = odds ? pool.map(function (t) { return t.id; }).filter(function (id) { return odds[id] && odds[id][cup] > 0; })
+      .sort(function (a, b) { return odds[b][cup] - odds[a][cup]; }).slice(0, 5) : [];
+    var comTop = Object.keys(votes).sort(function (a, b) { return votes[b] - votes[a]; }).slice(0, 5);
+    var maxStat = statTop.length ? odds[statTop[0]][cup] : 1;
+
+    return '<article class="pr-cup px-card ' + (isOr ? "gold" : "silver") + '">' +
+      '<header class="pr-cup-h"><h3>' + (isOr ? "Coupe d'Or" : "Coupe d'Argent") + '</h3><span class="pr-bonus">+' + P + " pts</span></header>" +
       '<div class="pr-champ-pick">' +
         (mine != null && byId[mine] ? C.logoSVG(byId[mine], 56) : '<span class="pr-q">?</span>') +
         '<div class="pr-champ-txt">' +
-          '<label for="pr-champ-sel">Ton favori pour soulever la Coupe d\'Or</label>' +
-          '<select id="pr-champ-sel"' + (locked ? " disabled" : "") + ">" + opts + "</select>" +
-          '<p class="pr-lock">' + (champ != null
-            ? I("trophy", 14) + " Champion : <b>" + esc(byId[champ].name) + "</b>" + (mine != null && +mine === champ ? " · +" + PTS.champ + " pts pour toi !" : "")
-            : locked ? I("lock", 14) + " Choix fermé depuis le début de la 1re journée"
-            : I("clock", 14) + " Modifiable jusqu'au " + WC.fmtDeadline(deadlineOf(s, "J1"))) + "</p>" +
+          '<label for="pr-sel-' + cup + '">Ton vainqueur ' + (isOr ? "de la Coupe d'Or" : "de la Coupe d'Argent") + "</label>" +
+          '<select id="pr-sel-' + cup + '" data-cup="' + cup + '"' + (locked ? " disabled" : "") + ">" + opts + "</select>" +
+          '<p class="pr-lock">' + status + "</p>" +
         "</div></div>" +
-      (total ? '<div class="pr-votes"><p class="pr-sub">Les favoris de la communauté · ' + total + " vote" + (total > 1 ? "s" : "") + "</p>" +
-        top.map(function (id) {
-          var t = byId[id], p = Math.round(votes[id] / total * 100);
-          return '<div class="pr-vote' + (+id === +mine ? " me" : "") + '">' + C.logoSVG(t, 26) +
-            '<span class="nm">' + esc(t.name) + '</span><span class="bar"><i style="width:' + p + '%"></i></span><span class="pc">' + p + "%</span></div>";
-        }).join("") + "</div>" : "");
-
-    var sel = U.$("pr-champ-sel");
-    if (sel) sel.addEventListener("change", function () {
-      if (champLocked(Store.get())) return;
-      if (write({ champ: sel.value === "" ? null : +sel.value })) { U.toast("Champion enregistré"); render(); }
-      else sel.value = mine == null ? "" : mine;
-    });
+      (mine != null && byId[mine] ? fiche(s, byId[mine], byId, stages, cup) : "") +
+      '<div class="pr-favs">' +
+        '<div><p class="pr-sub">Favoris selon les stats</p>' + (statTop.length ? bars(statTop, function (id) { return odds[id][cup]; }, maxStat) : '<p class="pr-mini">' + (s.matches.length ? "Calcul en cours…" : "Après le tirage") + "</p>") + "</div>" +
+        '<div><p class="pr-sub">Favoris de la communauté · ' + total + " vote" + (total > 1 ? "s" : "") + "</p>" + (total ? bars(comTop, function (id) { return votes[id] / total * 100; }, 100, true) : '<p class="pr-mini">Aucun vote pour l\'instant</p>') + "</div>" +
+      "</div>" +
+    "</article>";
   }
+
+  function renderChamp(s, byId) {
+    var stages = archive ? ARCHIVE.fcStages(archive) : null;
+    ensureOdds(s, stages);
+    U.$("pr-champ").innerHTML = cupCard(s, byId, stages, "or") + cupCard(s, byId, stages, "argent") +
+      '<p class="px-note pr-how">Chances calculées en simulant 1 200 fois la fin du tournoi : groupes restants puis les deux coupes. Elles tiennent compte de la PE, des points déjà pris et du parcours au Final Chapter.</p>';
+  }
+  U.$("pr-champ").addEventListener("change", function (e) {
+    var sel = e.target.closest("select[data-cup]"); if (!sel) return;
+    var s = Store.get(), isOr = sel.dataset.cup === "or";
+    if (isOr ? champLocked(s) : argentLocked(s)) { render(); return; }
+    var patch = {}; patch[isOr ? "champ" : "champA"] = sel.value === "" ? null : +sel.value;
+    if (write(patch)) U.toast("Pronostic enregistré");
+    render();
+  });
 
   /* ---------- matchs ---------- */
   function renderTabs(s) {
@@ -196,7 +277,7 @@
 
   /* ---------- classement ---------- */
   function renderRank(s, byId) {
-    var champ = orChampion(s);
+    var cups = cupsOf(s), champ = cups ? cups.or.champion : null, champA = cups ? cups.argent.champion : null;
     var byMatch = {}; s.matches.forEach(function (m) { byMatch[m.id] = m; });
     var rows = Object.keys(all).map(function (k) {
       var u = all[k] || {}, pts = 0, ex = 0, gd = 0, n = 0;
@@ -207,13 +288,14 @@
       });
       var cb = champ != null && u.champ != null && +u.champ === champ;
       if (cb) pts += PTS.champ;
+      if (champA != null && u.champA != null && +u.champA === champA) pts += PTS.champA;
       return { uid: k, name: u.name || "Anonyme", pts: pts, ex: ex, gd: gd, n: n, champ: u.champ, cb: cb };
-    }).filter(function (r) { return r.n || r.champ != null; })
+    }).filter(function (r) { return r.n || r.champ != null || all[r.uid].champA != null; })
       .sort(function (a, b) { return b.pts - a.pts || b.ex - a.ex || b.gd - a.gd || a.name.localeCompare(b.name); });
 
     U.$("pr-count").textContent = rows.length;
     U.$("pr-rank").innerHTML = rows.length
-      ? '<div class="px-card flush"><table class="pr-rank"><thead><tr><th>#</th><th>Pronostiqueur</th><th class="hide-s">Champion</th><th title="Scores exacts">Exacts</th><th title="Bons résultats" class="hide-s">Bons</th><th>Pts</th></tr></thead><tbody>' +
+      ? '<div class="px-card flush"><table class="pr-rank"><thead><tr><th>#</th><th>Pronostiqueur</th><th class="hide-s">Vainqueur Or</th><th title="Scores exacts">Exacts</th><th title="Bons résultats" class="hide-s">Bons</th><th>Pts</th></tr></thead><tbody>' +
         rows.map(function (r, i) {
           var t = r.champ != null ? byId[r.champ] : null;
           return '<tr class="' + (r.uid === uid ? "me" : "") + '"><td class="rk">' + (i + 1) + "</td>" +
@@ -241,7 +323,7 @@
   Store.onChange(function () {
     /* ne pas écraser une saisie en cours */
     var a = document.activeElement;
-    if (a && a.closest && a.closest("#pr-matches input, #pr-champ-sel, #pr-name")) return;
+    if (a && a.closest && a.closest("#pr-matches input, #pr-champ select, #pr-name")) return;
     render();
   });
   render();

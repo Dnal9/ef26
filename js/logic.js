@@ -301,6 +301,69 @@
     return out;
   }
 
+
+  /* ---------- chances de titre (Monte-Carlo sur tout le tournoi) ----------
+     Simule les matchs de groupe restants, puis les deux coupes tour par tour.
+     Force d'une équipe = PE + points déjà pris + bonus d'expérience (opts.bonus).
+     Les vainqueurs déjà saisis dans les coupes sont respectés.           */
+  function titleOdds(teams, matches, winners, opts) {
+    opts = opts || {};
+    winners = winners || {};
+    var N = opts.runs || 1500, bonus = opts.bonus || {};
+    var byId = {}; teams.forEach(function (t) { byId[t.id] = t; });
+    var base = computeTable(teams, matches);
+    var ptsById = {}; base.forEach(function (r) { ptsById[r.id] = r.pts; });
+    var pes = teams.map(function (t) { return t.pe || 3000; });
+    var peMin = Math.min.apply(null, pes), peSpan = (Math.max.apply(null, pes) - peMin) || 1;
+    var str = {};
+    teams.forEach(function (t) {
+      str[t.id] = 0.6 + ((t.pe || 3000) - peMin) / peSpan * 1.1 + (ptsById[t.id] || 0) * 0.04 + (bonus[t.id] || 0);
+    });
+    function duel(a, b) {
+      if (a == null) return b; if (b == null) return a;
+      return Math.random() < str[a] / (str[a] + str[b]) ? a : b;
+    }
+    function playCup(seeds, pairs, prefix) {
+      var cur = pairs.map(function (p) { return [seeds[p[0] - 1], seeds[p[1] - 1]]; });
+      var r = 1;
+      while (true) {
+        var w = cur.map(function (pair, i) {
+          var real = winners[prefix + r + "_" + (i + 1)];
+          return (real != null && (real === pair[0] || real === pair[1])) ? real : duel(pair[0], pair[1]);
+        });
+        if (w.length === 1) return w[0];
+        cur = []; for (var i = 0; i < w.length; i += 2) cur.push([w[i], w[i + 1]]);
+        r++;
+      }
+    }
+    var done = matches.filter(function (m) { return m.status === "termine"; });
+    var rest = matches.filter(function (m) { return m.status !== "termine"; });
+    var orW = {}, arW = {}, orQ = {};
+    teams.forEach(function (t) { orW[t.id] = 0; arW[t.id] = 0; orQ[t.id] = 0; });
+    for (var n = 0; n < N; n++) {
+      var sim = done.slice();
+      for (var i = 0; i < rest.length; i++) {
+        var m = rest[i], sh = str[m.homeId], sa = str[m.awayId];
+        var pHome = sh / (sh + sa), pDraw = 0.24, rr = Math.random();
+        var gh = 0, ga = 0, gap = 1 + Math.floor(Math.random() * 3);
+        if (rr < pHome * (1 - pDraw)) gh = gap;
+        else if (rr < pHome * (1 - pDraw) + pDraw) { gh = ga = Math.floor(Math.random() * 3); }
+        else ga = gap;
+        sim.push({ homeId: m.homeId, awayId: m.awayId, scoreHome: gh, scoreAway: ga, status: "termine" });
+      }
+      var q = qualification(teams, sim);
+      q.or.forEach(function (id) { orQ[id]++; });
+      var co = playCup(q.or, OR_PAIRS, "O"), ca = playCup(q.argent, AR_PAIRS, "A");
+      if (co != null) orW[co]++;
+      if (ca != null) arW[ca]++;
+    }
+    var out = {};
+    teams.forEach(function (t) {
+      out[t.id] = { or: orW[t.id] / N * 100, argent: arW[t.id] / N * 100, qualifOr: orQ[t.id] / N * 100 };
+    });
+    return out;
+  }
+
   /* ---------- matchs utiles ---------- */
   function nextMatch(matches) {
     var up = matches.filter(function (m) { return m.status === "a_venir"; });
@@ -322,7 +385,7 @@
     generateCalendar: generateCalendar,
     computeTable: computeTable, sortTable: sortTable,
     groupTables: groupTables, qualification: qualification, zoneOf: zoneOf,
-    brackets: brackets, summary: summary, qualificationOdds: qualificationOdds,
+    brackets: brackets, summary: summary, qualificationOdds: qualificationOdds, titleOdds: titleOdds,
     nextMatch: nextMatch, lastResult: lastResult, teamMatches: teamMatches
   };
 })();

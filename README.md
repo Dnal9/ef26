@@ -25,7 +25,7 @@ puis une **Coupe d'Or** et une **Coupe d'Argent**. Données en temps réel via F
 | `reglement.html` | Format, qualification, dates limites (compte à rebours), règles, récompenses |
 | `face-a-face.html` | Bilan entre deux joueurs (Winter Cup + archive Final Chapter) — lien direct `?a=ID&b=ID` |
 | `palmares.html` | Champions de chaque édition + classement de tous les temps |
-| `pronos.html` | Pronostics pour le fun : champion de la Coupe d'Or (+10), scores des matchs (3 pts exact, 1 pt bon résultat), classement des pronostiqueurs. Données dans le nœud Firebase `pronos` |
+| `pronos.html` | Pronostics pour le fun : vainqueurs des Coupes d'Or (+10) et d'Argent (+5) avec fiche (groupe, calendrier, Final Chapter, chances de titre simulées), scores des matchs (3 pts exact, 1 pt bon résultat), classement des pronostiqueurs. Données dans le nœud Firebase `pronos` |
 | `admin.html` | Espace organisateur (mot de passe dans `js/pages/admin.js`, variable `ADMIN_PW`) |
 | `final-chapter/` | **Archive** de l'édition précédente (lecture seule) |
 
