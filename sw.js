@@ -4,10 +4,10 @@
    ligne, et la copie en cache seulement hors connexion.
    Firebase et les polices (autres domaines) ne sont pas touchés.
    ============================================================ */
-var CACHE = "wintercup-v1";
+var CACHE = "wintercup-v2";
 var CORE = [
   "./", "index.html", "classement.html", "matchs.html", "eliminatoires.html", "statistiques.html",
-  "equipes.html", "reglement.html", "face-a-face.html", "palmares.html",
+  "equipes.html", "reglement.html", "face-a-face.html", "palmares.html", "pronos.html",
   "css/tokens.css", "css/base.css", "css/components.css", "css/theme.css",
   "js/utils.js", "js/icons.js", "js/config.js", "js/store.js", "js/logic.js", "js/components.js",
   "assets/logo-wintercup.svg", "assets/favicon.svg", "manifest.webmanifest"

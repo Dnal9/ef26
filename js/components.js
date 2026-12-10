@@ -133,7 +133,8 @@
   var MORE = [
     ["reglement.html",     "Règlement",    "file"],
     ["face-a-face.html",   "Face-à-face",  "swords"],
-    ["palmares.html",      "Palmarès",     "medal"]
+    ["palmares.html",      "Palmarès",     "medal"],
+    ["pronos.html",        "Pronos",       "target"]
   ];
 
   /* ---------- application installable (PWA) ---------- */
