@@ -48,6 +48,21 @@
     return order;
   }
 
+  /* ---------- chapeaux automatiques depuis la liste des joueurs ----------
+     roster : [{id, name, pe, on, seed}] → équipes de l'édition (cochées),
+     triées : têtes de série d'abord (par PE), puis tous les autres par PE.
+     Chapeaux de 5 (un par groupe) : 1–5 → chapeau 1, 6–10 → chapeau 2…   */
+  function buildTeams(roster) {
+    var on = (roster || []).filter(function (p) { return p && p.on; });
+    var byPe = function (a, b) { return (b.pe || 0) - (a.pe || 0) || a.id - b.id; };
+    var seeds = on.filter(function (p) { return p.seed; }).sort(byPe);
+    var rest = on.filter(function (p) { return !p.seed; }).sort(byPe);
+    return seeds.concat(rest).map(function (p, i) {
+      return { id: p.id, name: p.name, logo: p.logo || "", pe: p.pe || 0,
+               pot: Math.floor(i / GROUPS.length) + 1, group: null };
+    });
+  }
+
   /* chapeaux valides pour un tirage : 6 chapeaux de 5 */
   function checkPots(teams) {
     var c = {};
@@ -303,7 +318,7 @@
 
   window.Logic = {
     GROUPS: GROUPS, NDAYS: NDAYS, ZONE_LABEL: ZONE_LABEL,
-    drawGroups: drawGroups, checkPots: checkPots, isDrawn: isDrawn,
+    drawGroups: drawGroups, checkPots: checkPots, isDrawn: isDrawn, buildTeams: buildTeams,
     generateCalendar: generateCalendar,
     computeTable: computeTable, sortTable: sortTable,
     groupTables: groupTables, qualification: qualification, zoneOf: zoneOf,

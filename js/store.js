@@ -41,12 +41,30 @@
     ["Marcus R", 3175, 6], ["Ibrahim", 3135, 6], ["Katsuki", 3129, 6], ["percy", 3089, 6], ["malick", 3000, 6]
   ];
 
-  function defaultState() {
-    var teams = WC_TEAMS.map(function (t, i) {
-      return { id: i, name: t[0], logo: "", pe: t[1], pot: t[2], group: null };
+  /* ---------- liste de tous les joueurs (anciens + nouveaux) ----------
+     Chaque joueur : {id, name, pe, on (participe), seed (tête de série)}.
+     Les équipes de l'édition sont construites à partir des joueurs cochés. */
+  function isSeed(name) {
+    var k = WC.normName(name);
+    return WC.seeds.some(function (n) { return WC.normName(n) === k; });
+  }
+  function completeRoster(roster) {
+    var have = {}, maxId = -1;
+    roster.forEach(function (p) { have[WC.normName(p.name)] = true; if (p.id > maxId) maxId = p.id; });
+    WC.pastPlayers.forEach(function (p) {
+      if (have[WC.normName(p[0])]) return;
+      roster.push({ id: ++maxId, name: WC.cleanName(p[0]), pe: p[1], on: false, seed: isSeed(p[0]) });
+      have[WC.normName(p[0])] = true;
     });
+    return roster;
+  }
+
+  function defaultState() {
+    var roster = completeRoster(WC_TEAMS.map(function (t, i) {
+      return { id: i, name: WC.cleanName(t[0]), pe: t[1], on: true, seed: isSeed(t[0]) };
+    }));
     return {
-      teams: teams, matches: [], bracket: { winners: {} },
+      roster: roster, teams: Logic.buildTeams(roster), matches: [], bracket: { winners: {} },
       meta: { updatedAt: 0, name: "Winter Cup", edition: 3, drawn: false, drawnAt: 0 }
     };
   }
@@ -55,7 +73,7 @@
   function readCache() {
     try {
       var v = localStorage.getItem(CACHE);
-      if (v) { var s = JSON.parse(v); if (s && s.teams && s.teams.length === NTEAMS) return s; }
+      if (v) { var s = JSON.parse(v); if (s && Array.isArray(s.teams) && Array.isArray(s.roster)) return normalize(s); }
     } catch (e) {}
     return null;
   }
@@ -80,6 +98,18 @@
       else { s.meta.drawn = false; s.matches = []; s.teams.forEach(function (t) { t.group = null; }); }
     }
     if (!s.meta.drawn) s.matches = [];
+
+    /* liste des joueurs : créée depuis les équipes si elle n'existe pas encore */
+    if (!Array.isArray(s.roster)) {
+      s.roster = s.teams.map(function (t) {
+        return { id: t.id, name: t.name, pe: t.pe, on: true, seed: isSeed(t.name) };
+      });
+    }
+    s.roster = completeRoster(s.roster.filter(Boolean));
+    s.roster.forEach(function (p) { p.name = WC.cleanName(p.name); p.on = !!p.on; p.seed = !!p.seed; });
+    s.teams.forEach(function (t) { t.name = WC.cleanName(t.name); });
+    /* avant le tirage, les équipes (et leurs chapeaux) suivent toujours la liste */
+    if (!s.meta.drawn) s.teams = Logic.buildTeams(s.roster);
     return s;
   }
 

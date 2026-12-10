@@ -17,6 +17,7 @@
         var v = snap.val();
         if (v) {
           v.teams = (v.teams || []).filter(Boolean);
+          v.teams.forEach(function (t) { t.name = WC.cleanName(t.name); });
           v.matches = (v.matches || []).filter(Boolean);
           v.bracket = v.bracket || { winners: {} };
           v.bracket.winners = v.bracket.winners || {};

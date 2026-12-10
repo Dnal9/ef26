@@ -76,13 +76,13 @@
         '<p class="hint">Le tirage place <b>une équipe de chaque chapeau dans chacun des 5 groupes</b>, au hasard. ' +
         'Il est <b>définitif</b> : les groupes et le calendrier (75 matchs) sont générés et verrouillés. ' +
         'Seule une <b>réinitialisation complète</b> (onglet Outils) permet de recommencer. ' +
-        'Vérifie les chapeaux et les noms dans l\'onglet Équipes avant de lancer.</p>' +
+        'Les chapeaux viennent de la liste des participants (onglet Équipes) : têtes de série d\'abord, puis par PE.</p>' +
         C.potsBoard(s.teams, { noHead: true }) +
         '<div class="ad-draw-cta">' +
         (chk.ok
           ? '<button class="btn primary ad-draw-btn" id="ad-draw">' + I("dice", 20) + ' Lancer le tirage au sort</button>'
-          : '<p class="err">Il faut exactement 5 équipes dans chacun des 6 chapeaux (actuellement : ' +
-            Object.keys(chk.counts).sort().map(function (p) { return "chapeau " + p + " = " + chk.counts[p]; }).join(", ") + ").</p>") +
+          : '<p class="err">Il faut exactement 30 participants pour le tirage (actuellement ' + s.teams.length +
+            '). Coche ou décoche des joueurs dans l\'onglet <b>Équipes</b>.</p>') +
         "</div>";
       var btn = U.$("ad-draw");
       if (btn) btn.addEventListener("click", function () {
@@ -197,38 +197,131 @@
     });
   }
 
-  /* ============ ÉQUIPES ============ */
+  /* ============ JOUEURS / PARTICIPANTS ============ */
+  var NEED = 30;
+  var rosterQuery = "";
+
+  /* joueur avec un historique : ancienne édition ou match déjà joué → pas supprimable */
+  function hasHistory(p, s) {
+    if (WC.pastSet()[WC.normName(p.name)]) return true;
+    return s.matches.some(function (m) { return m.status === "termine" && (m.homeId === p.id || m.awayId === p.id); });
+  }
+
   function renderEquipes(host) {
     var s = Store.get();
-    var drawn = Logic.isDrawn(s);
-    var list = s.teams.slice().sort(function (a, b) {
-      return drawn ? (a.group.localeCompare(b.group) || a.pot - b.pot) : (a.pot - b.pot || b.pe - a.pe);
+    if (Logic.isDrawn(s)) return renderEquipesDrawn(host);
+
+    var teamById = {}; s.teams.forEach(function (t) { teamById[t.id] = t; });
+    var nOn = s.roster.filter(function (p) { return p.on; }).length;
+    var nSeed = s.roster.filter(function (p) { return p.on && p.seed; }).length;
+    var list = s.roster.slice().sort(function (a, b) {
+      return (b.on - a.on) || (a.on && b.on ? (teamById[a.id].pot - teamById[b.id].pot) : 0) ||
+        (b.pe - a.pe) || a.name.localeCompare(b.name, "fr");
     });
+    var q = rosterQuery.toLowerCase();
+
     host.innerHTML =
-      '<p class="hint">' + (drawn
-        ? 'Tu peux corriger les <b>noms</b> et les <b>PE</b>. Les groupes et les chapeaux sont verrouillés depuis le tirage (réinitialisation complète pour recommencer).'
-        : 'Corrige les noms, les PE et les <b>chapeaux</b> avant le tirage : il faut 5 équipes par chapeau.') + "</p>" +
+      '<div class="ad-roster-top">' +
+        '<div class="ad-count' + (nOn === NEED ? " ok" : "") + '"><b>' + nOn + "</b> / " + NEED + " participants" +
+          (nOn === NEED ? " · prêt pour le tirage" : nOn < NEED ? " · il en manque " + (NEED - nOn) : " · " + (nOn - NEED) + " de trop") + "</div>" +
+        '<div class="ad-count">' + I("crown", 15) + " " + nSeed + " tête" + (nSeed > 1 ? "s" : "") + " de série</div>" +
+      "</div>" +
+      '<p class="hint">Coche les joueurs qui participent. Les <b>chapeaux se calculent tout seuls</b> : les têtes de série (' + I("crown", 13) +
+      ') d\'abord, puis tous les autres par PE, par paquets de 5. Les anciens joueurs ne peuvent pas être supprimés, seulement décochés. Les noms sont nettoyés automatiquement (majuscules, « _ » → espace).</p>' +
+      '<form class="ad-add" id="ad-add"><input id="ad-add-name" placeholder="Nouveau joueur" autocomplete="off" required>' +
+      '<input id="ad-add-pe" type="number" min="0" placeholder="PE" class="pe">' +
+      '<button class="btn primary" type="submit">' + I("check", 16) + " Ajouter</button></form>" +
+      '<div class="ad-search"><input id="ad-q" type="search" placeholder="Rechercher un joueur…" value="' + U.esc(rosterQuery) + '"></div>' +
       '<div class="card ad-teams"><div class="scroll-x"><table>' +
-      '<thead><tr><th class="idx">' + (drawn ? "Gr." : "#") + '</th><th class="l">Équipe</th><th>PE</th><th>Chapeau</th></tr></thead><tbody>' +
-      list.map(function (t, i) {
-        return '<tr><td class="idx">' + (drawn ? t.group : i + 1) + "</td>" +
-          '<td class="l"><input value="' + U.esc(t.name) + '" data-id="' + t.id + '" data-k="name"></td>' +
-          '<td><input class="pe" type="number" min="0" value="' + t.pe + '" data-id="' + t.id + '" data-k="pe"></td>' +
-          '<td>' + (drawn
-            ? '<span class="pot">' + I("lock", 13) + " " + t.pot + "</span>"
-            : '<input class="pe" type="number" min="1" max="6" value="' + t.pot + '" data-id="' + t.id + '" data-k="pot">') + "</td></tr>";
+      '<thead><tr><th>Participe</th><th class="l">Joueur</th><th>PE</th><th>Tête de série</th><th>Chapeau</th><th></th></tr></thead><tbody>' +
+      list.map(function (p) {
+        var hide = q && p.name.toLowerCase().indexOf(q) === -1;
+        var t = teamById[p.id];
+        var locked = hasHistory(p, s);
+        return '<tr class="' + (p.on ? "on" : "off") + (hide ? " hide" : "") + '">' +
+          '<td><label class="ad-check"><input type="checkbox" data-id="' + p.id + '" data-k="on"' + (p.on ? " checked" : "") + '><span></span></label></td>' +
+          '<td class="l"><input value="' + U.esc(p.name) + '" data-id="' + p.id + '" data-k="name">' +
+            (locked ? '<span class="ad-tag">ancien</span>' : '<span class="ad-tag new">nouveau</span>') + "</td>" +
+          '<td><input class="pe" type="number" min="0" value="' + p.pe + '" data-id="' + p.id + '" data-k="pe"></td>' +
+          '<td><button type="button" class="ad-seed' + (p.seed ? " on" : "") + '" data-id="' + p.id + '" data-k="seed" aria-pressed="' + p.seed + '" title="Tête de série">' + I("crown", 18) + "</button></td>" +
+          '<td class="pot">' + (t ? "C" + t.pot : "—") + "</td>" +
+          '<td>' + (locked ? '<span class="ad-lock" title="A déjà participé : décoche-le plutôt">' + I("lock", 15) + "</span>"
+            : '<button type="button" class="ad-del" data-id="' + p.id + '" data-k="del" title="Supprimer" aria-label="Supprimer ' + U.esc(p.name) + '">' + I("trash", 16) + "</button>") + "</td></tr>";
       }).join("") + "</tbody></table></div></div>";
 
-    host.querySelector("tbody").addEventListener("input", function (e) {
-      var inp = e.target; if (!inp.dataset.id) return;
+    function find(id) { return Store.get().roster.find(function (x) { return x.id === id; }); }
+    function rebuild() { var st = Store.get(); st.teams = Logic.buildTeams(st.roster); }
+
+    U.$("ad-q").addEventListener("input", function (e) {
+      rosterQuery = e.target.value;
+      var qq = rosterQuery.toLowerCase();
+      host.querySelectorAll("tbody tr").forEach(function (tr) {
+        var n = tr.querySelector('input[data-k="name"]').value.toLowerCase();
+        tr.classList.toggle("hide", !!qq && n.indexOf(qq) === -1);
+      });
+    });
+
+    U.$("ad-add").addEventListener("submit", function (e) {
+      e.preventDefault();
       var st = Store.get();
-      var t = st.teams.find(function (x) { return x.id === parseInt(inp.dataset.id, 10); });
+      var name = WC.cleanName(U.$("ad-add-name").value);
+      if (!name) return;
+      if (st.roster.some(function (p) { return WC.normName(p.name) === WC.normName(name); })) {
+        U.toast("Ce joueur existe déjà — coche-le dans la liste"); return;
+      }
+      var id = st.roster.reduce(function (m, p) { return Math.max(m, p.id); }, -1) + 1;
+      st.roster.push({ id: id, name: name, pe: Math.max(0, parseInt(U.$("ad-add-pe").value, 10) || 0), on: true, seed: false });
+      rebuild(); Store.save(true); U.toast(name + " ajouté et coché");
+      renderEquipes(host);
+    });
+
+    var tb = host.querySelector("tbody");
+    tb.addEventListener("change", function (e) {
+      var el = e.target, id = parseInt(el.dataset.id, 10), p = find(id); if (!p) return;
+      if (el.dataset.k === "on") { p.on = el.checked; rebuild(); Store.save(true); renderEquipes(host); }
+      else if (el.dataset.k === "name") {
+        var nm = WC.cleanName(el.value);
+        if (!nm) { el.value = p.name; return; }
+        p.name = nm; el.value = nm; rebuild(); Store.save(true);
+      }
+      else if (el.dataset.k === "pe") { p.pe = Math.max(0, parseInt(el.value, 10) || 0); rebuild(); Store.save(true); renderEquipes(host); }
+    });
+    tb.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-k]"); if (!b) return;
+      var st = Store.get(), id = parseInt(b.dataset.id, 10), p = find(id); if (!p) return;
+      if (b.dataset.k === "seed") { p.seed = !p.seed; rebuild(); Store.save(true); renderEquipes(host); }
+      else if (b.dataset.k === "del") {
+        if (hasHistory(p, st)) { U.toast("Ancien joueur : décoche-le plutôt"); return; }
+        if (!confirm("Supprimer " + p.name + " de la liste des joueurs ?")) return;
+        st.roster = st.roster.filter(function (x) { return x.id !== id; });
+        rebuild(); Store.save(true); U.toast(p.name + " supprimé"); renderEquipes(host);
+      }
+    });
+  }
+
+  /* après le tirage : participants verrouillés, noms et PE corrigeables */
+  function renderEquipesDrawn(host) {
+    var s = Store.get();
+    var list = s.teams.slice().sort(function (a, b) { return a.group.localeCompare(b.group) || a.pot - b.pot; });
+    host.innerHTML =
+      '<p class="hint">' + I("lock", 15) + ' Le tirage est fait : la liste des participants, les groupes et les chapeaux sont verrouillés. Tu peux encore corriger les <b>noms</b> et les <b>PE</b>.</p>' +
+      '<div class="card ad-teams"><div class="scroll-x"><table>' +
+      '<thead><tr><th class="idx">Gr.</th><th class="l">Équipe</th><th>PE</th><th>Chapeau</th></tr></thead><tbody>' +
+      list.map(function (t) {
+        return '<tr><td class="idx">' + t.group + "</td>" +
+          '<td class="l"><input value="' + U.esc(t.name) + '" data-id="' + t.id + '" data-k="name"></td>' +
+          '<td><input class="pe" type="number" min="0" value="' + t.pe + '" data-id="' + t.id + '" data-k="pe"></td>' +
+          '<td><span class="pot">' + I("lock", 13) + " " + t.pot + "</span></td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+    host.querySelector("tbody").addEventListener("change", function (e) {
+      var inp = e.target; if (!inp.dataset.id) return;
+      var st = Store.get(), id = parseInt(inp.dataset.id, 10);
+      var t = st.teams.find(function (x) { return x.id === id; });
+      var p = st.roster.find(function (x) { return x.id === id; });
       if (!t) return;
-      var k = inp.dataset.k;
-      if (k === "name") t.name = inp.value;
-      else if (k === "pot") { if (Logic.isDrawn(st)) return; t.pot = Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1)); }
-      else t.pe = Math.max(0, parseInt(inp.value, 10) || 0);
-      Store.save(false);
+      if (inp.dataset.k === "name") { var nm = WC.cleanName(inp.value); if (!nm) { inp.value = t.name; return; } t.name = nm; inp.value = nm; if (p) p.name = nm; }
+      else { t.pe = Math.max(0, parseInt(inp.value, 10) || 0); if (p) p.pe = t.pe; }
+      Store.save(true);
     });
   }
 
@@ -287,7 +380,7 @@
       '<button class="btn primary" id="ad-dl-save">Enregistrer les dates</button>' +
       '<button class="btn" id="ad-dl-reset">Revenir aux dates par défaut</button></div></div>' +
       '<div class="card ad-warn"><h3>' + I("trash", 18) + ' Réinitialisation complète</h3>' +
-      '<p>Efface <b>le tirage, le calendrier, tous les scores et les coupes</b>. Les 30 équipes (noms, PE, chapeaux) sont conservées : tu pourras relancer un nouveau tirage. <b>Action définitive.</b></p>' +
+      '<p>Efface <b>le tirage, le calendrier, tous les scores et les coupes</b>. La liste des joueurs (noms, PE, participants, têtes de série) est conservée : tu pourras relancer un nouveau tirage. <b>Action définitive.</b></p>' +
       '<button class="btn danger" id="ad-reset">Tout réinitialiser</button></div>' +
       '<div class="card"><h3>' + I("key", 18) + ' Sécurité</h3>' +
       '<p>Le mot de passe se change en haut de <b>js/pages/admin.js</b> (variable <b>ADMIN_PW</b>). Il est visible dans le code source : c\'est un filtre, pas une vraie protection — celle-ci viendra avec Firebase Auth.</p></div>' +
@@ -320,7 +413,7 @@
       var word = prompt("Pour confirmer, tape RESET");
       if (word !== "RESET") { U.toast("Réinitialisation annulée"); return; }
       var s = Store.get();
-      s.teams.forEach(function (t) { t.group = null; });
+      s.teams = Logic.buildTeams(s.roster);
       s.matches = [];
       s.bracket.winners = {};
       s.meta.drawn = false;

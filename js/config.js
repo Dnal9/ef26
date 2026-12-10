@@ -41,6 +41,21 @@
         note: "Seul le dernier carré est archivé" }
     ],
 
+    /* joueurs des éditions passées (Final Chapter) : ils restent dans la liste
+       et ne peuvent pas être supprimés, seulement décochés. [nom, PE] */
+    pastPlayers: [
+      ["Daniel", 3226], ["Nathan", 3253], ["Karl E", 3280], ["Han's", 3182], ["Jeremie", 3167],
+      ["Manuelo", 3245], ["David Goran", 3211], ["Chris", 3222], ["Othman", 3170], ["Joseph", 3289],
+      ["Hassane", 3050], ["Bekam", 3163], ["Nell", 3264], ["Ibrahim", 3135], ["Alvaroh", 3133],
+      ["Jash", 3245], ["Marc", 3223], ["Marcus R", 3175], ["Poutine (CR7)", 3230], ["Arthur", 3212],
+      ["ETK", 3181], ["Will", 3155], ["Alan", 3306], ["Forlvne", 3266], ["Nath", 2957],
+      ["José OB", 3179], ["Katsuki", 3129], ["Freddyna", 3198]
+    ],
+
+    /* têtes de série par défaut (cochables dans l'admin) : demi-finalistes de
+       l'édition précédente. Le chapeau 1 est complété par les plus grosses PE. */
+    seeds: ["Karl E", "Alan", "Forlvne", "Daniel", "Nell"],
+
     /* barème du classement cumulé (Palmarès) */
     points: {
       champion: 10, finale: 7, demi: 5, quart: 3, huitieme: 2, // Final Chapter / Coupe d'Or
@@ -96,6 +111,26 @@
     return String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
   }
 
+  /* noms nettoyés : _ → espace, espaces en trop, majuscule au début de chaque mot */
+  function cleanName(n) {
+    return String(n == null ? "" : n).replace(/_/g, " ").replace(/\s+/g, " ")
+      .replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").trim()
+      .split(" ").map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }).join(" ");
+  }
+
+  /* noms (normalisés) ayant déjà participé à une édition passée */
+  function pastSet() {
+    var set = {};
+    CFG.pastPlayers.forEach(function (p) { set[normName(p[0])] = true; });
+    CFG.editions.forEach(function (e) {
+      if (e.champion) set[normName(e.champion)] = true;
+      (e.demi || []).forEach(function (n) { set[normName(n)] = true; });
+    });
+    return set;
+  }
+
+  CFG.cleanName = cleanName;
+  CFG.pastSet = pastSet;
   CFG.deadlinesOf = deadlines;
   CFG.currentPhase = currentPhase;
   CFG.countdown = countdown;

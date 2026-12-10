@@ -126,3 +126,35 @@
   min-height:44px; padding:0 12px; font:inherit; color-scheme:dark}
 .ad-tools .card{padding:18px}
 .ad-tools .card p{color:var(--muted)}
+
+/* ---------- liste des joueurs ---------- */
+.ad-roster-top{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px}
+.ad-count{display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; border:1px solid var(--line-2);
+  font-family:var(--ff-head); font-weight:600; color:var(--muted); background:var(--panel-2)}
+.ad-count b{color:var(--bone); font-size:17px}
+.ad-count.ok{border-color:rgba(61,214,140,.5); color:var(--green)} .ad-count.ok b{color:var(--green)}
+.ad-count .ico{color:var(--gold)}
+.ad-add{display:grid; grid-template-columns:1fr 110px auto; gap:10px; margin:12px 0}
+.ad-add input{min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line-2); background:var(--panel-2); color:var(--bone); font:inherit}
+.ad-search{margin-bottom:12px}
+.ad-teams tr.hide{display:none}
+.ad-teams tr.off td{opacity:.55}
+.ad-teams tr.off td:first-child{opacity:1}
+.ad-teams td.pot{font-family:var(--ff-head); font-weight:700; color:var(--gold)}
+.ad-teams td.l{display:flex; align-items:center; gap:8px}
+.ad-tag{font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; padding:2px 7px; border-radius:6px; color:var(--dim); background:rgba(255,255,255,.06); white-space:nowrap}
+.ad-tag.new{color:var(--ice); background:rgba(169,214,255,.1)}
+.ad-check{display:inline-flex; position:relative; width:26px; height:26px; cursor:pointer}
+.ad-check input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.ad-check span{width:26px; height:26px; border-radius:8px; border:2px solid var(--line-2); background:var(--panel-2); transition:all .15s}
+.ad-check input:checked + span{background:var(--gold); border-color:var(--gold);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141005' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-size:18px; background-position:center; background-repeat:no-repeat}
+.ad-check input:focus-visible + span{outline:2px solid var(--ice); outline-offset:2px}
+.ad-seed, .ad-del{width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px;
+  border:1px solid var(--line-2); background:transparent; color:var(--dim); transition:all .15s}
+.ad-seed.on{color:var(--gold); border-color:rgba(245,195,68,.6); background:rgba(245,195,68,.12)}
+.ad-del:hover{color:var(--red); border-color:rgba(255,92,92,.5)}
+.ad-lock{display:inline-flex; color:var(--dim)}
+@media (max-width:640px){ .ad-add{grid-template-columns:1fr 90px} .ad-add .btn{grid-column:1 / -1} }
+.ad-search input{width:100%; min-height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line-2); background:var(--panel-2); color:var(--bone); font:inherit}
