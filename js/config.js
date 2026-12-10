@@ -56,6 +56,15 @@
        l'édition précédente. Le chapeau 1 est complété par les plus grosses PE. */
     seeds: ["Karl E", "Alan", "Forlvne", "Daniel", "Nell"],
 
+
+    /* prono de l'IA pour les vainqueurs finaux (affiché sur la page Pronos,
+       compté dans le classement des pronostiqueurs sans pronos de matchs) */
+    aiPicks: {
+      name: "IA (Claude)",
+      or: { team: "Karl E", why: "Champion en titre et habitué des matchs couperets. Son groupe C est plus abordable que le A ou le D : s'il finit 1er, il évite les gros chapeaux en 8ᵉˢ. Bedodo a la plus grosse PE, mais n'a encore jamais joué une phase finale chez nous." },
+      argent: { team: "Marc", why: "Premier champion de l'histoire, mais tombé dans le groupe de la mort avec Nell, Joseph et Poutine. Une 4ᵉ ou 5ᵉ place y est très probable, et en Coupe d'Argent son expérience des phases finales fera la différence." }
+    },
+
     /* barème du classement cumulé (Palmarès) */
     points: {
       champion: 10, finale: 7, demi: 5, quart: 3, huitieme: 2, // Final Chapter / Coupe d'Or

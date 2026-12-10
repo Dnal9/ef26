@@ -87,6 +87,11 @@
     var w = s.bracket.winners || {};
     return Date.now() > deadlineOf(s, "R1") || Object.keys(w).some(function (k) { return k.charAt(0) === "A" && w[k] != null; });
   }
+  function aiTeam(s, cup) {
+    var ai = WC.aiPicks && WC.aiPicks[cup]; if (!ai) return null;
+    var k = WC.normName(ai.team);
+    return s.teams.filter(function (t) { return WC.normName(t.name) === k; })[0] || null;
+  }
   function cupsOf(s) { try { return Logic.brackets(s.teams, s.matches, s.bracket.winners); } catch (e) { return null; } }
 
   /* chances de titre recalculées quand un score ou un vainqueur change */
@@ -179,11 +184,24 @@
           '<p class="pr-lock">' + status + "</p>" +
         "</div></div>" +
       (mine != null && byId[mine] ? fiche(s, byId[mine], byId, stages, cup) : "") +
+      aiBlock(s, cup, champ, cups) +
       '<div class="pr-favs">' +
         '<div><p class="pr-sub">Favoris selon les stats</p>' + (statTop.length ? bars(statTop, function (id) { return odds[id][cup]; }, maxStat) : '<p class="pr-mini">' + (s.matches.length ? "Calcul en cours…" : "Après le tirage") + "</p>") + "</div>" +
         '<div><p class="pr-sub">Favoris de la communauté · ' + total + " vote" + (total > 1 ? "s" : "") + "</p>" + (total ? bars(comTop, function (id) { return votes[id] / total * 100; }, 100, true) : '<p class="pr-mini">Aucun vote pour l\'instant</p>') + "</div>" +
       "</div>" +
     "</article>";
+  }
+
+  function aiBlock(s, cup, champ, cups) {
+    var t = aiTeam(s, cup); if (!t) return "";
+    var o = odds && odds[t.id], verdict = "";
+    if (champ != null) verdict = champ === t.id ? '<span class="pr-ai-v ok">' + I("check", 13) + " Bien vu</span>" : '<span class="pr-ai-v ko">Raté</span>';
+    else if (cup === "argent" && groupsDone(s) && cups && cups.q.argent.indexOf(t.id) < 0) verdict = '<span class="pr-ai-v ko">Pas en Coupe d\'Argent</span>';
+    return '<div class="pr-ai">' +
+      '<p class="pr-ai-h"><span class="pr-ai-tag">Prono de l\'IA</span>' + verdict + "</p>" +
+      '<div class="pr-ai-b">' + C.logoSVG(t, 40) +
+        '<div><p class="nm">' + esc(t.name) + (o ? ' <i>' + pct(cup === "or" ? o.or : o.argent) + " selon les stats</i>" : "") + "</p>" +
+        '<p class="why">' + esc(WC.aiPicks[cup].why) + "</p></div></div></div>";
   }
 
   function renderChamp(s, byId) {
@@ -290,7 +308,13 @@
       if (cb) pts += PTS.champ;
       if (champA != null && u.champA != null && +u.champA === champA) pts += PTS.champA;
       return { uid: k, name: u.name || "Anonyme", pts: pts, ex: ex, gd: gd, n: n, champ: u.champ, cb: cb };
-    }).filter(function (r) { return r.n || r.champ != null || all[r.uid].champA != null; })
+    }).filter(function (r) { return r.n || r.champ != null || all[r.uid].champA != null; });
+    var aO = aiTeam(s, "or"), aA = aiTeam(s, "argent");
+    if (aO || aA) {
+      var ap = (aO && champ === aO.id ? PTS.champ : 0) + (aA && champA === aA.id ? PTS.champA : 0);
+      rows.push({ uid: "ia", ai: true, name: WC.aiPicks.name, pts: ap, ex: 0, gd: 0, n: 0, champ: aO ? aO.id : null, cb: !!(aO && champ === aO.id) });
+    }
+    rows = rows
       .sort(function (a, b) { return b.pts - a.pts || b.ex - a.ex || b.gd - a.gd || a.name.localeCompare(b.name); });
 
     U.$("pr-count").textContent = rows.length;
@@ -299,7 +323,7 @@
         rows.map(function (r, i) {
           var t = r.champ != null ? byId[r.champ] : null;
           return '<tr class="' + (r.uid === uid ? "me" : "") + '"><td class="rk">' + (i + 1) + "</td>" +
-            '<td class="nm">' + esc(r.name) + (r.uid === uid ? ' <span class="you">toi</span>' : "") + "</td>" +
+            '<td class="nm">' + esc(r.name) + (r.uid === uid ? ' <span class="you">toi</span>' : r.ai ? ' <span class="you ia">IA</span>' : "") + "</td>" +
             '<td class="hide-s"><span class="ch">' + (t ? C.logoSVG(t, 22) + esc(t.name) + (r.cb ? I("check", 14) : "") : "—") + "</span></td>" +
             "<td>" + r.ex + '</td><td class="hide-s">' + r.gd + '</td><td class="pts">' + r.pts + "</td></tr>";
         }).join("") + "</tbody></table></div>"

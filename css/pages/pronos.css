@@ -139,3 +139,20 @@
   .pr-favs{grid-template-columns:1fr}
   .pr-cal{grid-template-columns:1fr 1fr}
 }
+
+/* ---- prono de l'IA ---- */
+.pr-ai{margin-top:16px; padding:14px 16px; border-radius:14px; border:1px solid rgba(191,224,255,.28);
+  background:radial-gradient(320px 120px at 100% 0%, rgba(191,224,255,.10), transparent 70%), rgba(255,255,255,.02)}
+.pr-ai-h{display:flex; align-items:center; gap:8px; margin:0 0 10px !important}
+.pr-ai-tag{padding:2px 8px; border-radius:7px; font:700 12.5px var(--px-cond); letter-spacing:.06em; text-transform:uppercase;
+  color:#0B1A2C; background:var(--ice)}
+.pr-ai-v{display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:7px; font:700 12.5px var(--px-cond); text-transform:uppercase}
+.pr-ai-v.ok{color:#0E1F12; background:var(--green)}
+.pr-ai-v.ko{color:var(--red); background:rgba(255,69,58,.1); border:1px solid rgba(255,69,58,.35)}
+.pr-ai-b{display:flex; gap:12px; align-items:flex-start}
+.pr-ai-b .tb-logo{flex:0 0 auto; border-radius:10px}
+.pr-ai-b .nm{margin:0 0 4px !important; font:700 20px var(--px-cond); color:var(--bone) !important}
+.pr-ai-b .nm i{font:500 13.5px var(--px-text); font-style:normal; color:var(--ice)}
+.pr-ai-b .why{margin:0 !important; font-size:15px; line-height:1.5}
+.pr-rank tr.ai td{background:rgba(191,224,255,.05)}
+.pr-rank .you.ia{background:var(--ice); color:#0B1A2C}
