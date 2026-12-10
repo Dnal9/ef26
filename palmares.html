@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Cup — Palmarès</title>
+<meta name="description" content="Palmarès des tournois eFootball : champions de chaque édition et classement cumulé des joueurs.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Cup">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages/extra.css">
+<link rel="stylesheet" href="css/theme.css">
+<meta name="theme-color" content="#070B16">
+</head>
+<body>
+<main class="wrap px">
+
+  <header class="px-head">
+    <p class="px-kicker">Toutes les éditions</p>
+    <h1 class="px-title">Palmarès</h1>
+    <p class="px-lead">Les champions de chaque édition et le classement cumulé de tous les joueurs.</p>
+  </header>
+
+  <section class="px-sec">
+    <h2 class="px-h2"><span class="num">01</span>Les éditions</h2>
+    <div class="pm-eds" id="pm-eds"></div>
+  </section>
+
+  <section class="px-sec">
+    <h2 class="px-h2"><span class="num">02</span>Classement de tous les temps</h2>
+    <p class="px-note" id="pm-scale"></p>
+    <div class="px-card flush"><div class="scroll-x"><table class="pm-table" id="pm-table"></table></div></div>
+  </section>
+
+</main>
+
+<script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/store.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/components.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/pages/palmares.js"></script>
+</body>
+</html>

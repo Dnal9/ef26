@@ -52,6 +52,7 @@
     /* blocs journée */
     var days = day === 0 ? [1, 2, 3, 4, 5] : [day];
     var html = "";
+    var DL = {}; WC.deadlinesOf(s).forEach(function (d) { DL[d.key] = d.ts; });
     days.forEach(function (j) {
       var all = s.matches.filter(function (m) { return m.journee === j && inGrp(m); });
       var dd = all.filter(function (m) { return m.status === "termine"; }).length;
@@ -64,8 +65,13 @@
       html += '<section class="mx-day">' +
         '<div class="mx-day-head"><span class="dj">J' + j + "</span>" +
         '<span class="dt">Journée ' + j + "</span>" +
+        (DL["J" + j] ? '<span class="dl' + (dd < all.length && DL["J" + j] < Date.now() ? " late" : "") + '">' +
+          I("clock", 14) + " " + WC.fmtDeadline(DL["J" + j]) +
+          (dd < all.length ? " · " + WC.countdown(DL["J" + j]) : "") + "</span>" : "") +
         '<span class="mx-bar"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="dp">' + dd + " / " + all.length + " joués</span></div>";
+        '<span class="dp">' + dd + " / " + all.length + " joués</span>" +
+        (dd ? '<button class="share-btn" data-share="journee" data-p="' + j + '" aria-label="Partager la journée ' + j + '">' + I("upload", 15) + "</button>" : "") +
+        "</div>";
       if (list.length) {
         html += '<div class="mx-list">' + list.map(function (m) {
           return C.matchCard(m, byId, { small: true });

@@ -91,3 +91,20 @@
 .xm-row{grid-template-columns:16px 1fr auto 1fr}
 .xm-row .xm-g{font-weight:800; color:#e8b23a; font-size:11px}
 .xb-grid{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:1fr}
+
+.xg-grid.one{grid-template-columns:1fr}
+.xg-grid.one .xt td{font-size:16px; padding:9px 8px}
+.xm-grid.one{display:block}
+/* bouton partager (pages publiques) */
+.share-btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:40px; min-height:40px;
+  padding:0 10px; border-radius:10px; border:1px solid var(--line-2); background:transparent; color:var(--muted);
+  font-family:var(--ff-head); font-weight:600; font-size:13px; transition:color .15s, border-color .15s, background .15s}
+.share-btn:hover{color:var(--gold); border-color:rgba(245,195,68,.55); background:rgba(245,195,68,.08)}
+.share-btn.wide{padding:0 16px; min-height:44px}
+.xg-grid.one .xg-h{display:none}
+.xsheet .xhead img{object-fit:contain}
+/* feuille « une journée » : lignes compactes, texte jamais rogné */
+.xm-day{background:#111a2e; border-color:#24324f}
+.xm-grid.one .xm-row{grid-template-columns:22px 1fr 64px 1fr; padding:9px 14px; font-size:15px; line-height:1.5}
+.xm-grid.one .xm-h, .xm-grid.one .xm-a{overflow:visible; padding:2px 0}
+.xm-grid.one .xm-s{font-size:16px}

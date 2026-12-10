@@ -22,6 +22,9 @@ puis une **Coupe d'Or** et une **Coupe d'Argent**. Données en temps réel via F
 | `eliminatoires.html` | Coupe d'Or et Coupe d'Argent (connecteurs SVG, chemin doré) |
 | `statistiques.html` | Records + graphiques |
 | `equipes.html` | Une fiche par équipe |
+| `reglement.html` | Format, qualification, dates limites (compte à rebours), règles, récompenses |
+| `face-a-face.html` | Bilan entre deux joueurs (Winter Cup + archive Final Chapter) — lien direct `?a=ID&b=ID` |
+| `palmares.html` | Champions de chaque édition + classement de tous les temps |
 | `admin.html` | Espace organisateur (mot de passe dans `js/pages/admin.js`, variable `ADMIN_PW`) |
 | `final-chapter/` | **Archive** de l'édition précédente (lecture seule) |
 
@@ -43,11 +46,25 @@ puis une **Coupe d'Or** et une **Coupe d'Argent**. Données en temps réel via F
 - **Coupes** — clique le vainqueur de chaque match, ✕ pour annuler.
 - **Export** — PNG / PDF des classements, groupes, calendrier, stats et coupes.
 
+## Réglages (`js/config.js`)
+
+Dates du tournoi, **récompenses**, **dates limites par défaut** (modifiables ensuite dans
+Admin → Outils → Dates limites), éditions du palmarès et barème du classement cumulé.
+
+## Partage et application
+
+- Boutons **Partager** (groupe, journée, coupes) : image générée dans le navigateur, envoyée
+  via le menu de partage du téléphone (WhatsApp…) ou téléchargée sur ordinateur.
+- **Application installable** (PWA) : `manifest.webmanifest`, `sw.js` (réseau d'abord, cache hors
+  connexion), icônes dans `assets/icons/`. Bouton « Installer » quand le navigateur le propose ;
+  sur iPhone : Safari → Partager → « Sur l'écran d'accueil ».
+
 ## Structure
 
 ```
 css/  tokens.css · base.css · components.css · pages/*.css · theme.css (refonte, chargée en dernier)
-js/   store.js (données) · logic.js (calculs purs) · components.js · icons.js (SVG) · utils.js · export.js · pages/*.js
+js/   config.js (réglages) · store.js (données) · logic.js (calculs purs) · archive.js (Final Chapter, lecture seule)
+      components.js · icons.js (SVG) · utils.js · export.js (images) · pages/*.js
 assets/  logo-wintercup.svg, favicon.svg
 final-chapter/  copie figée de l'ancien site (archive)
 ```

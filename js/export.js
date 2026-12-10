@@ -29,11 +29,11 @@
     return { ranked: ranked, byId: byId };
   }
 
-  function viewClassement(s) {
+  function viewClassement(s, only) {
     var d = medalRows(s);
     var q = Logic.qualification(s.teams, s.matches);
     var ZC = { or: "#d0a83e", argent: "#c8d3e0", out: "#7a4a44" };
-    var blocks = Logic.GROUPS.map(function (g) {
+    var blocks = (only ? [only] : Logic.GROUPS).map(function (g) {
       var rows = q.groups[g].map(function (r, i) {
         var t = d.byId[r.id], z = Logic.zoneOf(q, r.id);
         return '<tr>' +
@@ -47,7 +47,7 @@
         '<th>#</th><th style="text-align:left">Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Diff</th><th>Pts</th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     }).join("");
-    return '<div class="xg-grid">' + blocks + '</div>' +
+    return '<div class="xg-grid' + (only ? " one" : "") + '">' + blocks + '</div>' +
       '<div class="xlegend"><span style="color:#d0a83e">■</span> Coupe d\'Or &nbsp; ' +
       '<span style="color:#c8d3e0">■</span> Coupe d\'Argent &nbsp; ' +
       '<span style="color:#7a4a44">■</span> éliminé</div>';
@@ -78,26 +78,27 @@
     var table = Logic.computeTable(s.teams, s.matches);
     var sum = Logic.summary(s.teams, s.matches, table);
     function card(ico, lab, val, sub) {
-      return '<div class="xs-card"><div class="xs-ico">' + ico + '</div>' +
+      return '<div class="xs-card">' + (ico ? '<div class="xs-ico">' + ico + '</div>' : "") +
         '<div class="xs-lab">' + lab + '</div><div class="xs-val">' + val + '</div>' +
         '<div class="xs-sub">' + esc(sub) + '</div></div>';
     }
     return '<div class="xs-grid">' +
-      card(I("crown"), "Meilleur bilan", sum.leader.row.pts + " pts", sum.leader.team.name) +
-      card(I("swords"), "Meilleure attaque", sum.attack.row.bp + " buts", sum.attack.team.name) +
-      card(I("shield"), "Meilleure défense", sum.defense.row.bc + " enc.", sum.defense.team.name) +
-      card(I("flame"), "Plus de victoires", sum.mostWins.row.g, sum.mostWins.team.name) +
-      card(I("down"), "Plus de défaites", sum.mostLoss.row.p, sum.mostLoss.team.name) +
-      card(I("ball"), "Total de buts", sum.goals, "toutes journées") +
-      card(I("calendar"), "Matchs joués", sum.played + " / " + sum.totalMatches, "phase de groupes") +
-      card(I("up"), "Buts / match", sum.avgDiff, "moyenne") +
+      card("", "Meilleur bilan", sum.leader.row.pts + " pts", sum.leader.team.name) +
+      card("", "Meilleure attaque", sum.attack.row.bp + " buts", sum.attack.team.name) +
+      card("", "Meilleure défense", sum.defense.row.bc + " enc.", sum.defense.team.name) +
+      card("", "Plus de victoires", sum.mostWins.row.g, sum.mostWins.team.name) +
+      card("", "Plus de défaites", sum.mostLoss.row.p, sum.mostLoss.team.name) +
+      card("", "Total de buts", sum.goals, "toutes journées") +
+      card("", "Matchs joués", sum.played + " / " + sum.totalMatches, "phase de groupes") +
+      card("", "Buts / match", sum.avgDiff, "moyenne") +
       '</div>';
   }
 
-  function viewMatchs(s) {
+  function viewMatchs(s, only) {
+    only = only ? parseInt(only, 10) : 0;
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
     var html = "";
-    for (var j = 1; j <= Logic.NDAYS; j++) {
+    for (var j = only || 1; j <= (only || Logic.NDAYS); j++) {
       var list = s.matches.filter(function (m) { return m.journee === j; })
         .sort(function (a, b) { return (a.group || "").localeCompare(b.group || "") || a.id - b.id; });
       if (!list.length) continue;
@@ -110,7 +111,7 @@
             '<span class="xm-a">' + esc(byId[m.awayId].name) + '</span></div>';
         }).join("") + '</div></div>';
     }
-    return '<div class="xm-grid">' + html + '</div>';
+    return '<div class="xm-grid' + (only ? " one" : "") + '">' + html + '</div>';
   }
 
   function viewBracket(s) {
@@ -134,7 +135,7 @@
             (last ? '<div class="xb-champ">' + icon + ' ' + nm(b.champion) + '</div>' : "") + '</div>';
         }).join("") + '</div>';
     }
-    return cup("Coupe d\'Or", bk.or, I("trophy", 16)) + '<div style="height:18px"></div>' + cup("Coupe d\'Argent", bk.argent, I("medal", 16));
+    return cup("Coupe d\'Or", bk.or, "Champion :") + '<div style="height:18px"></div>' + cup("Coupe d\'Argent", bk.argent, "Vainqueur :");
   }
 
   var VIEWS = {
@@ -142,30 +143,33 @@
     pots:       { title: "Les 5 groupes", w: 980, fn: viewPots },
     stats:      { title: "Statistiques", w: 760, fn: viewStats },
     matchs:     { title: "Calendrier", w: 900, fn: viewMatchs },
-    bracket:    { title: "Coupes Or et Argent", w: 980, fn: viewBracket }
+    bracket:    { title: "Coupes Or et Argent", w: 980, fn: viewBracket },
+    groupe:     { title: function (p) { return "Groupe " + p; }, w: 620, fn: viewClassement },
+    journee:    { title: function (p) { return "Journée " + p + " · résultats"; }, w: 640, fn: viewMatchs }
   };
 
   /* ---------- feuille propre (hors écran) ---------- */
-  function buildSheet(key) {
+  function buildSheet(key, param) {
     var v = VIEWS[key]; var s = Store.get();
+    var title = typeof v.title === "function" ? v.title(param) : v.title;
     var sheet = document.createElement("div");
     sheet.className = "xsheet";
     sheet.style.width = v.w + "px";
     var date = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
     sheet.innerHTML =
       '<div class="xhead">' +
-        '<img src="assets/logo-wintercup.svg" width="44" height="50" alt="">' +
+        '<img src="assets/icons/logo-200.png" width="44" height="50" alt="">' +
         '<div class="xtitles"><div class="xkick">Winter Cup · 3ᵉ édition</div>' +
-        '<div class="xh1">' + v.title + '</div></div>' +
+        '<div class="xh1">' + title + '</div></div>' +
         '<div class="xdate">' + date + '</div></div>' +
-        v.fn(s) +
+        v.fn(s, param) +
       '<div class="xfoot">Winter Cup · 3ᵉ édition — dnal9.github.io/ef26</div>';
     document.body.appendChild(sheet);
     return sheet;
   }
 
-  function withSheet(key, cb) {
-    var sheet = buildSheet(key);
+  function withSheet(key, cb, param) {
+    var sheet = buildSheet(key, param);
     // laisser le temps aux polices / logos de se poser
     var go = function () {
       html2canvas(sheet, { backgroundColor: "#0A1020", scale: 2, useCORS: true, logging: false })
@@ -221,5 +225,41 @@
     });
   }
 
-  window.EX = { png: exportPNG, pdf: exportPDF, VIEWS: VIEWS };
+  /* ---------- partage public (Web Share → WhatsApp, sinon téléchargement) ---------- */
+  var H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  function needH2C(cb) {
+    if (window.html2canvas) return cb();
+    var sc = document.createElement("script");
+    sc.src = H2C; sc.onload = cb;
+    sc.onerror = function () { U.toast("Impossible de charger l'outil d'image"); };
+    document.head.appendChild(sc);
+  }
+  function share(key, param) {
+    U.toast("Préparation de l'image…");
+    needH2C(function () {
+      withSheet(key, function (canvas) {
+        canvas.toBlob(function (blob) {
+          var name = "WinterCup-" + key + (param ? "-" + param : "") + ".png";
+          var file = null;
+          try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "Winter Cup", text: "Winter Cup · dnal9.github.io/ef26" })
+              .catch(function () {});
+          } else {
+            var url = URL.createObjectURL(blob), a = document.createElement("a");
+            a.href = url; a.download = name; a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            U.toast("Image téléchargée — envoie-la sur WhatsApp");
+          }
+        }, "image/png");
+      }, param);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-share]"); if (!b) return;
+    e.preventDefault();
+    share(b.dataset.share, b.dataset.p);
+  });
+
+  window.EX = { png: exportPNG, pdf: exportPDF, share: share, VIEWS: VIEWS };
 })();

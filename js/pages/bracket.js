@@ -44,6 +44,7 @@
     html += '<div class="bk-col"><div class="bk-col-title">Sacre</div>' +
       '<div class="bk-champ' + (bk.champion == null ? " waiting" : "") + '" data-tid="' + champKey + '">' +
       '<div class="cup">' + I(cup === "or" ? "trophy" : "medal", 44) + '</div><div class="lab">' + label + "</div>" +
+      '<div class="bk-prize">' + I("crown", 14) + " " + (cup === "or" ? WC.prizes.or : WC.prizes.argent) + "</div>" +
       (bk.champion != null
         ? C.teamBadge(byId[bk.champion], { size: "lg" }) + '<div class="nm won">' + U.esc(byId[bk.champion].name) + "</div>"
         : '<div class="nm">—</div>') +
@@ -65,10 +66,14 @@
   }
 
   function render(s) {
+    U.$("prize-or").innerHTML = I("crown", 15) + " " + WC.prizes.or;
+    U.$("prize-ar").innerHTML = I("crown", 15) + " " + WC.prizes.argent;
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
     var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
     renderCup("or", bk.or, s, byId, "Champion Winter Cup");
     renderCup("ar", bk.argent, s, byId, "Vainqueur Coupe d'Argent");
+    var bar = U.$("bk-share");
+    if (bar) bar.hidden = !Logic.isDrawn(s);
   }
 
   /* ---------- connecteurs SVG mesurés ---------- */

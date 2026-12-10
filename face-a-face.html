@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Cup — Face-à-face</title>
+<meta name="description" content="Face-à-face entre deux joueurs de la Winter Cup : bilan, buts et historique, Final Chapter compris.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Cup">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages/extra.css">
+<link rel="stylesheet" href="css/theme.css">
+<meta name="theme-color" content="#070B16">
+</head>
+<body>
+<main class="wrap px">
+
+  <header class="px-head">
+    <p class="px-kicker">Winter Cup · historique</p>
+    <h1 class="px-title">Face-à-face</h1>
+    <p class="px-lead">Choisis deux joueurs pour voir leur bilan l'un contre l'autre, sur la Winter Cup et le Final Chapter.</p>
+  </header>
+
+  <div class="h2h-pick">
+    <label class="h2h-sel"><span>Joueur 1</span><select id="h2h-a"></select></label>
+    <button class="h2h-swap" id="h2h-swap" type="button" aria-label="Inverser les joueurs"><i data-icon="refresh" data-size="20"></i></button>
+    <label class="h2h-sel"><span>Joueur 2</span><select id="h2h-b"></select></label>
+  </div>
+
+  <div id="h2h-out"></div>
+
+</main>
+
+<script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/store.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/components.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/pages/h2h.js"></script>
+</body>
+</html>

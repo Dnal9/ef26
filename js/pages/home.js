@@ -77,6 +77,22 @@
     }).join("");
   }
 
+  /* ---------- date limite de la phase en cours ---------- */
+  function renderDeadline(s, st) {
+    var el = U.$("h-deadline");
+    if (st.cls === "done") { el.innerHTML = ""; return; }
+    var ph = WC.currentPhase(s);
+    if (!ph) { el.innerHTML = ""; return; }
+    var late = ph.ts < Date.now();
+    el.className = "hm-deadline" + (late ? " late" : "");
+    el.innerHTML = I("clock", 15) + '<span>Date limite ' + ph.label.replace("Journée ", "J") + " : <b>" +
+      WC.fmtDeadline(ph.ts) + '</b></span><span class="cd">' + WC.countdown(ph.ts) + "</span>";
+  }
+  setInterval(function () {
+    var s = Store.get(), byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
+    renderDeadline(s, statusOf(s, byId));
+  }, 30000);
+
   /* ---------- rendu ---------- */
   function render(s) {
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
@@ -88,6 +104,7 @@
     var st = statusOf(s, byId);
     U.$("h-status").className = "hm-status " + st.cls;
     U.$("h-status").innerHTML = '<span class="hm-dot"></span><span>' + st.txt + "</span>";
+    renderDeadline(s, st);
 
     /* 2. à l'affiche */
     var next = Logic.nextMatch(s.matches);

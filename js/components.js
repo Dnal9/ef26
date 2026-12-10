@@ -129,15 +129,45 @@
     ["statistiques.html",  "Stats",       "chart"],
     ["equipes.html",       "Équipes",     "shield"]
   ];
+  /* pages secondaires : barre latérale + accueil (pas dans la barre du bas, limitée à 6) */
+  var MORE = [
+    ["reglement.html",     "Règlement",    "file"],
+    ["face-a-face.html",   "Face-à-face",  "swords"],
+    ["palmares.html",      "Palmarès",     "medal"]
+  ];
+
+  /* ---------- application installable (PWA) ---------- */
+  var installEvt = null;
+  function setupPWA() {
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); installEvt = e;
+      document.querySelectorAll(".pwa-install").forEach(function (b) { b.hidden = false; });
+    });
+    window.addEventListener("appinstalled", function () {
+      installEvt = null;
+      document.querySelectorAll(".pwa-install").forEach(function (b) { b.hidden = true; });
+    });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".pwa-install"); if (!b || !installEvt) return;
+      installEvt.prompt();
+      installEvt.userChoice.then(function () { installEvt = null; b.hidden = true; });
+    });
+  }
+
   function navbar(active) {
-    var current = LINKS.filter(function (l) { return l[0] === active; })[0];
+    var current = LINKS.concat(MORE).filter(function (l) { return l[0] === active; })[0];
+    setupPWA();
 
     /* --- topbar (mobile) --- */
     var top = document.createElement("nav");
     top.className = "nav";
     top.innerHTML = '<div class="nav-in">' +
       '<a class="nav-logo" href="index.html"><img class="cup" src="assets/logo-wintercup.svg" width="26" height="30" alt="">WINTER <b>CUP</b></a>' +
-      '<span class="nav-page">' + (current ? current[1] : "") + '</span></div>';
+      '<span class="nav-page">' + (current ? current[1] : "") + '</span>' +
+      '<button class="pwa-install nav-install" hidden>' + I("upload", 16) + " Installer</button></div>";
     document.body.prepend(top);
 
     /* --- bottom navigation (mobile) --- */
@@ -159,6 +189,12 @@
         return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : "") + '>' +
           '<span class="ic">' + I(l[2], 20) + '</span>' + l[1] + '</a>';
       }).join("") +
+      '<div class="sb-sep"></div>' +
+      MORE.map(function (l) {
+        return '<a class="sb-more' + (l[0] === active ? ' active" aria-current="page' : "") + '" href="' + l[0] + '">' +
+          '<span class="ic">' + I(l[2], 18) + "</span>" + l[1] + "</a>";
+      }).join("") +
+      '<button class="pwa-install sb-install" hidden>' + I("upload", 16) + " Installer l'application</button>" +
       '<a class="sb-archive" href="final-chapter/index.html">' + I("scroll", 16) + ' Archive · Final Chapter</a>' +
       '<div class="sb-foot">Winter Cup · 3ᵉ édition · 30 équipes</div>';
     document.body.prepend(side);
@@ -175,6 +211,7 @@
 
   window.C = {
     logoSVG: logoSVG, teamBadge: teamBadge, teamTag: teamTag, teamColors: teamColors,
-    matchCard: matchCard, statCard: statCard, navbar: navbar, loader: loader, potsBoard: potsBoard
+    matchCard: matchCard, statCard: statCard, navbar: navbar, loader: loader, potsBoard: potsBoard,
+    MORE: MORE, canInstall: function () { return !!installEvt; }
   };
 })();

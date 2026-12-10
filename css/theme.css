@@ -288,3 +288,26 @@ input::placeholder{color:var(--dim)}
   .hero-live{display:none}
   .leaders .ld:last-child:nth-child(odd){grid-column:1 / -1}
 }
+
+/* ================= NAVIGATION SECONDAIRE + INSTALLATION ================= */
+.pwa-install[hidden]{display:none !important}
+.nav-install{margin-left:10px; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 12px;
+  border-radius:999px; border:1px solid rgba(245,195,68,.45); background:rgba(245,195,68,.1); color:var(--gold);
+  font-family:var(--ff-head); font-weight:600; font-size:12.5px}
+@media (min-width:1024px){
+  .sidebar .sb-sep{height:1px; background:var(--line); margin:10px 6px}
+  .sidebar a.sb-more{min-height:40px; font-size:12.5px; color:var(--muted)}
+  .sidebar a.sb-more .ic{width:22px}
+  .sidebar a.sb-more.active{color:var(--gold)}
+  .sidebar .sb-install{margin-top:auto; display:flex; align-items:center; gap:8px; min-height:40px; padding:0 14px;
+    border-radius:12px; border:1px dashed rgba(245,195,68,.45); background:none; color:var(--gold);
+    font-family:var(--ff-head); font-weight:600; font-size:12.5px; letter-spacing:1px}
+  .sidebar .sb-install:not([hidden]) + a.sb-archive{margin-top:6px}
+}
+/* cartes de match : les noms longs ne débordent jamais */
+.mc .mc-home, .mc .mc-away, .mc .tb{min-width:0}
+.mc .tb-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mc{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.mc .mc-home, .mc .mc-away{max-width:100%}
+.mc .mc-home .tb, .mc .mc-away .tb{display:flex; max-width:100%}
+.mc .mc-home, .mc .mc-away{overflow:hidden}

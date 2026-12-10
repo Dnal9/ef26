@@ -87,7 +87,8 @@
       return '<section class="card cl-group"' + (visible ? "" : ' style="display:none"') + '>' +
         '<div class="cl-group-head"><span class="gl">' + g + '</span>' +
         '<span><div class="gt">Groupe ' + g + '</div><div class="gs">' + rows.length + ' équipes</div></span>' +
-        '<span class="gp">' + played + " / " + total + " joués</span></div>" +
+        '<span class="gp">' + played + " / " + total + " joués</span>" +
+        '<button class="share-btn" data-share="groupe" data-p="' + g + '" aria-label="Partager le groupe ' + g + '">' + I("upload", 15) + "</button></div>" +
         '<div class="cl' + (showOdds ? " show-odds" : "") + '"><div class="scroll-x"><table>' + HEAD + "<tbody>" +
         rows.map(function (r, i) { return rowHTML(r, i, byId[r.id], q); }).join("") +
         "</tbody></table></div></div></section>";

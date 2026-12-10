@@ -280,12 +280,40 @@
   function renderOutils(host) {
     host.innerHTML =
       '<div class="ad-tools" style="display:grid;gap:14px">' +
+      '<div class="card"><h3>' + I("calendar", 18) + ' Dates limites</h3>' +
+      '<p>Affichées sur l\'accueil, le calendrier et le règlement, avec un compte à rebours. Heure de ton appareil.</p>' +
+      '<div class="ad-dl" id="ad-dl"></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
+      '<button class="btn primary" id="ad-dl-save">Enregistrer les dates</button>' +
+      '<button class="btn" id="ad-dl-reset">Revenir aux dates par défaut</button></div></div>' +
       '<div class="card ad-warn"><h3>' + I("trash", 18) + ' Réinitialisation complète</h3>' +
       '<p>Efface <b>le tirage, le calendrier, tous les scores et les coupes</b>. Les 30 équipes (noms, PE, chapeaux) sont conservées : tu pourras relancer un nouveau tirage. <b>Action définitive.</b></p>' +
       '<button class="btn danger" id="ad-reset">Tout réinitialiser</button></div>' +
       '<div class="card"><h3>' + I("key", 18) + ' Sécurité</h3>' +
       '<p>Le mot de passe se change en haut de <b>js/pages/admin.js</b> (variable <b>ADMIN_PW</b>). Il est visible dans le code source : c\'est un filtre, pas une vraie protection — celle-ci viendra avec Firebase Auth.</p></div>' +
       "</div>";
+
+    function toLocalInput(ts) {
+      var d = new Date(ts), p = function (n) { return (n < 10 ? "0" : "") + n; };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+    U.$("ad-dl").innerHTML = WC.deadlinesOf(Store.get()).map(function (d) {
+      return '<label class="ad-dl-row"><span>' + d.label + '</span>' +
+        '<input type="datetime-local" data-k="' + d.key + '" value="' + toLocalInput(d.ts) + '"></label>';
+    }).join("");
+    U.$("ad-dl-save").addEventListener("click", function () {
+      var s = Store.get(), out = {};
+      U.$("ad-dl").querySelectorAll("input").forEach(function (inp) {
+        var ts = new Date(inp.value).getTime();
+        if (!isNaN(ts)) out[inp.dataset.k] = ts;
+      });
+      s.meta.deadlines = out;
+      Store.save(true); U.toast("Dates limites enregistrées");
+    });
+    U.$("ad-dl-reset").addEventListener("click", function () {
+      var s = Store.get(); delete s.meta.deadlines;
+      Store.save(true); U.toast("Dates par défaut rétablies"); renderOutils(host);
+    });
 
     U.$("ad-reset").addEventListener("click", function () {
       if (!confirm("Réinitialisation complète ?\n\nLe tirage, le calendrier, les scores et les coupes seront effacés. Cette action est définitive.")) return;

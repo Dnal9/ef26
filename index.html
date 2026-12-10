@@ -6,6 +6,13 @@
 <title>Winter Cup — 3ᵉ édition</title>
 <meta name="description" content="Winter Cup — tournoi eFootball à 30 équipes : 5 groupes, Coupe d'Or et Coupe d'Argent, classements en direct, calendrier et statistiques.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Cup">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +34,10 @@
       <h1 class="hm-title">Winter <span>Cup</span></h1>
       <p class="hm-meta"><span>3ᵉ édition</span><span>15 – 30 décembre 2026</span><span>30 équipes</span></p>
     </div>
-    <p class="hm-status" id="h-status"><span class="hm-dot"></span><span>Chargement…</span></p>
+    <div class="hm-side">
+      <p class="hm-status" id="h-status"><span class="hm-dot"></span><span>Chargement…</span></p>
+      <p class="hm-deadline" id="h-deadline"></p>
+    </div>
   </header>
 
   <!-- 2. À L'AFFICHE -->
@@ -59,6 +69,9 @@
     <a href="eliminatoires.html"><span class="hi" data-icon="trophy" data-size="22"></span><span class="n">Coupes</span><span class="d">Coupe d'Or et Coupe d'Argent</span></a>
     <a href="statistiques.html"><span class="hi" data-icon="chart" data-size="22"></span><span class="n">Statistiques</span><span class="d">Attaques, défenses, records</span></a>
     <a href="equipes.html"><span class="hi" data-icon="shield" data-size="22"></span><span class="n">Équipes</span><span class="d">Fiches, forme et historique</span></a>
+    <a href="reglement.html"><span class="hi" data-icon="file" data-size="22"></span><span class="n">Règlement</span><span class="d">Format, dates limites, récompenses</span></a>
+    <a href="face-a-face.html"><span class="hi" data-icon="swords" data-size="22"></span><span class="n">Face-à-face</span><span class="d">L'historique entre deux joueurs</span></a>
+    <a href="palmares.html"><span class="hi" data-icon="medal" data-size="22"></span><span class="n">Palmarès</span><span class="d">Champions et classement de toutes les éditions</span></a>
     <a href="final-chapter/index.html"><span class="hi" data-icon="scroll" data-size="22"></span><span class="n">Archives</span><span class="d">Final Chapter — champion Karl E</span></a>
   </nav>
 
@@ -66,6 +79,7 @@
 
 <script src="js/utils.js"></script>
 <script src="js/icons.js"></script>
+<script src="js/config.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="js/store.js"></script>

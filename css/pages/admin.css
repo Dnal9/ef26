@@ -120,3 +120,9 @@
   animation:adReveal .45s var(--ease) forwards; animation-delay:calc(var(--d) * 110ms)}
 @keyframes adReveal{to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){ .ad-groups.reveal .ad-group-row{animation:none; opacity:1; transform:none} }
+.ad-dl{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px}
+.ad-dl-row{display:flex; flex-direction:column; gap:5px; font-size:14px; color:var(--muted)}
+.ad-dl-row input{background:var(--panel-2); border:1px solid var(--line-2); color:var(--bone); border-radius:10px;
+  min-height:44px; padding:0 12px; font:inherit; color-scheme:dark}
+.ad-tools .card{padding:18px}
+.ad-tools .card p{color:var(--muted)}
