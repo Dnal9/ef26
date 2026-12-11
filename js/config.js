@@ -11,7 +11,7 @@
   var CFG = {
     edition: 3,
     name: "Winter Cup",
-    dates: { start: "2026-12-15", end: "2026-12-30", label: "15 – 30 décembre 2026" },
+    dates: { start: "2026-12-14", end: "2026-12-30", label: "14 – 30 décembre 2026" },
 
     prizes: {
       or: "3 200 coins",      // vainqueur de la Coupe d'Or
@@ -20,11 +20,11 @@
 
     /* dates limites par défaut (heure de Toronto, 23 h 59) */
     deadlines: [
-      { key: "J1", label: "Journée 1", at: "2026-12-16T23:59:00-05:00" },
-      { key: "J2", label: "Journée 2", at: "2026-12-18T23:59:00-05:00" },
-      { key: "J3", label: "Journée 3", at: "2026-12-20T23:59:00-05:00" },
-      { key: "J4", label: "Journée 4", at: "2026-12-22T23:59:00-05:00" },
-      { key: "J5", label: "Journée 5", at: "2026-12-23T23:59:00-05:00" },
+      { key: "J1", label: "Journée 1", at: "2026-12-15T23:59:00-05:00" },
+      { key: "J2", label: "Journée 2", at: "2026-12-17T23:59:00-05:00" },
+      { key: "J3", label: "Journée 3", at: "2026-12-18T23:59:00-05:00" },
+      { key: "J4", label: "Journée 4", at: "2026-12-20T23:59:00-05:00" },
+      { key: "J5", label: "Journée 5", at: "2026-12-21T23:59:00-05:00" },
       { key: "R1", label: "8ᵉˢ de finale (Or) · quarts (Argent)", at: "2026-12-26T23:59:00-05:00" },
       { key: "R2", label: "Quarts (Or) · demies (Argent)", at: "2026-12-27T23:59:00-05:00" },
       { key: "R3", label: "Demies (Or) · finale (Argent)", at: "2026-12-28T23:59:00-05:00" },

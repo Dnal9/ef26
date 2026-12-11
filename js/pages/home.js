@@ -38,7 +38,7 @@
     if (!Logic.isDrawn(s)) return { cls: "soon", txt: "Tirage au sort à venir" };
     var total = s.matches.length;
     var played = s.matches.filter(function (m) { return m.status === "termine"; }).length;
-    if (played === 0) return { cls: "soon", txt: "Coup d'envoi le 15 décembre" };
+    if (played === 0) return { cls: "soon", txt: "Coup d'envoi le 14 décembre" };
     if (played < total) {
       var nx = Logic.nextMatch(s.matches);
       return { cls: "live", txt: "Phase de groupes · Journée " + (nx ? nx.journee : Logic.NDAYS) };
