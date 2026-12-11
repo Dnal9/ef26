@@ -75,6 +75,31 @@
   color:var(--muted); font-size:11px; cursor:pointer; line-height:1}
 .ad-tie .clear:hover{color:#e89b93; border-color:var(--red)}
 
+/* scores aller-retour */
+.ad-tie-h{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line);
+  font-family:var(--ff-head); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted)}
+.ad-tie-h .clear{position:static}
+.ad-leg{display:grid; grid-template-columns:70px minmax(0,1fr) 46px 10px 46px minmax(0,1fr); align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line)}
+.ad-leg:last-child{border-bottom:none}
+.ad-leg .lg{font-family:var(--ff-head); font-size:11.5px; text-transform:uppercase; letter-spacing:1px; color:var(--dim)}
+.ad-leg .tm{font-weight:600; color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14.5px}
+.ad-leg .tm.h{text-align:right}
+.ad-leg .sep{font-style:normal; color:var(--dim); text-align:center}
+.ad-sc{width:46px; height:40px; text-align:center; border-radius:9px; border:1px solid var(--line-2); background:#121a30; color:var(--bone);
+  font:700 18px var(--ff-head); -moz-appearance:textfield; appearance:textfield}
+.ad-sc::-webkit-outer-spin-button, .ad-sc::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.ad-sc:focus{outline:2px solid var(--gold); outline-offset:1px}
+.ad-res{margin:0; padding:8px 12px; font-size:14px; display:flex; align-items:center; gap:6px; border-top:1px solid var(--line)}
+.ad-res.ok{color:var(--gold); background:rgba(245,195,68,.06)}
+.ad-res.ok b{color:var(--gold)}
+.ad-res.gg{color:#e8b23a}
+.ad-wait{margin:0; padding:12px; color:var(--dim); font-style:italic; font-size:14px}
+@media (max-width:520px){
+  .ad-leg{grid-template-columns:minmax(0,1fr) 42px 8px 42px minmax(0,1fr); row-gap:4px}
+  .ad-leg .lg{grid-column:1 / -1}
+  .ad-sc{width:42px}
+}
+
 /* ---------- OUTILS ---------- */
 .ad-tools .card{padding:18px}
 .ad-tools h3{font-family:var(--ff-head); font-weight:600; text-transform:uppercase;

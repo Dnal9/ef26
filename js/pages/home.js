@@ -43,7 +43,7 @@
       var nx = Logic.nextMatch(s.matches);
       return { cls: "live", txt: "Phase de groupes · Journée " + (nx ? nx.journee : Logic.NDAYS) };
     }
-    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket);
     if (bk.or.champion != null) return { cls: "done", txt: "Terminé · Champion : " + esc(byId[bk.or.champion].name) };
     return { cls: "live", txt: "Phase finale · Coupes Or et Argent" };
   }

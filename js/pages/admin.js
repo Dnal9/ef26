@@ -91,7 +91,7 @@
         if (Logic.isDrawn(st)) { U.toast("Le tirage a déjà été fait"); renderTirage(host); return; }
         Logic.drawGroups(st.teams);
         st.matches = Logic.generateCalendar(st.teams);
-        st.bracket.winners = {};
+        st.bracket.winners = {}; st.bracket.ties = {};
         st.meta.drawn = true;
         st.meta.drawnAt = Date.now();
         Store.save(true);
@@ -326,46 +326,94 @@
   }
 
   /* ============ COUPES OR / ARGENT ============ */
+  /* Saisie des scores : aller-retour (8ᵉˢ, quarts, demis), match unique
+     (finales), 3ᵉ match au but en or si égalité. Enregistré dans
+     s.bracket.ties[clé] = { t:[id1,id2], l1:[b1,b2], l2:[b1,b2], gg:[b1,b2] } */
   function renderBracket(host) {
     var s = Store.get();
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
-    var W = s.bracket.winners;
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket);
+    var esc = U.esc;
 
-    function slot(key, id, seed) {
-      if (id == null) return '<div class="ad-slot empty"><span class="seed">' + (seed || "") + "</span>À déterminer</div>";
-      var w = W[key];
-      return '<div class="ad-slot' + (w === id ? " win" : "") + '" data-key="' + key + '" data-id="' + id + '">' +
-        '<span class="seed">' + (seed || "") + "</span>" + C.teamBadge(byId[id], { size: "sm", link: false }) + "</div>";
+    function nm(id) { return id == null ? "À déterminer" : esc(byId[id].name); }
+    function inp(t, leg, k, v) {
+      return '<input type="number" inputmode="numeric" min="0" max="30" class="ad-sc" data-key="' + t.key + '" data-leg="' + leg + '" data-k="' + k + '" value="' + (v != null ? v : "") + '" aria-label="Buts ' + nm(t.pair[k]) + '">';
     }
-    function tie(t) {
-      var w = W[t.key], decided = w != null && ((t.pair[0] != null && w === t.pair[0]) || (t.pair[1] != null && w === t.pair[1]));
-      return '<div class="ad-tie' + (decided ? " decided" : "") + '">' +
-        (decided ? '<button class="clear" data-clear="' + t.key + '" title="Annuler" aria-label="Annuler la décision">' + I("x", 14) + '</button>' : "") +
-        slot(t.key, t.pair[0], t.seeds[0]) + slot(t.key, t.pair[1], t.seeds[1]) + "</div>";
+    /* une ligne de match : équipe à domicile à gauche */
+    function row(t, leg, label, homeK) {
+      var awayK = 1 - homeK, sc = t.res[leg];
+      return '<div class="ad-leg"><span class="lg">' + label + "</span>" +
+        '<span class="tm h">' + nm(t.pair[homeK]) + "</span>" +
+        inp(t, leg, homeK, sc ? sc[homeK] : null) + '<i class="sep">–</i>' + inp(t, leg, awayK, sc ? sc[awayK] : null) +
+        '<span class="tm a">' + nm(t.pair[awayK]) + "</span></div>";
+    }
+    function tie(t, i) {
+      var ready = t.pair[0] != null && t.pair[1] != null;
+      var head = '<div class="ad-tie-h"><span class="lab">' + (t.seeds[0] ? esc(t.seeds[0]) + " – " + esc(t.seeds[1]) : "Match " + (i + 1)) + "</span>" +
+        (t.res.started || t.res.gg ? '<button class="clear" data-clear="' + t.key + '" title="Effacer les scores" aria-label="Effacer les scores">' + I("x", 14) + "</button>" : "") + "</div>";
+      if (!ready) return '<div class="ad-tie wait">' + head + '<p class="ad-wait">' + nm(t.pair[0]) + " – " + nm(t.pair[1]) + "</p></div>";
+      var hostK = t.pair[0] === t.host ? 0 : 1;
+      var body = t.single
+        ? row(t, "l1", "Match", 0)
+        : row(t, "l1", "Aller", 1 - hostK) + row(t, "l2", "Retour", hostK);
+      if (t.res.needGG || t.res.gg) body += row(t, "gg", "But en or", hostK);
+      var foot = "";
+      if (t.res.winner != null) foot = '<p class="ad-res ok">' + I("check", 14) + " Qualifié : <b>" + nm(t.res.winner) + "</b>" +
+        (!t.single && t.res.agg ? " · cumul " + t.res.agg[0] + "-" + t.res.agg[1] + (t.res.needGG ? " (but en or)" : "") : t.res.needGG ? " (but en or)" : "") + "</p>";
+      else if (t.res.needGG) foot = '<p class="ad-res gg">Égalité' + (t.single ? "" : " au cumul (" + t.res.agg[0] + "-" + t.res.agg[1] + ")") + " : saisis le score du match au but en or.</p>";
+      return '<div class="ad-tie' + (t.res.winner != null ? " decided" : "") + '">' + head + body + foot + "</div>";
     }
     function cup(title, b) {
       return '<h3 class="ad-cup">' + title + "</h3>" + '<div class="ad-bk">' + b.rounds.map(function (r) {
-        return '<div class="ad-bk-round"><div class="rt">' + r.title + "</div>" + r.ties.map(tie).join("") + "</div>";
+        return '<div class="ad-bk-round"><div class="rt">' + r.title + (r.single ? " · match unique" : " · aller-retour") + "</div>" + r.ties.map(tie).join("") + "</div>";
       }).join("") + "</div>";
     }
     var groupsDone = s.matches.length && s.matches.every(function (m) { return m.status === "termine"; });
 
     host.innerHTML =
-      '<p class="hint">Clique sur une équipe pour la déclarer vainqueur — elle avance automatiquement. la croix pour annuler une décision.' +
+      '<p class="hint">Saisis les scores : le vainqueur avance tout seul. 8ᵉˢ, quarts et demis en <b>aller-retour</b> (l\'équipe la mieux classée reçoit au retour) ; finales en <b>match unique</b>. En cas d\'égalité, une ligne <b>But en or</b> apparaît.' +
       (groupsDone ? "" : ' <b>La phase de groupes n\'est pas finie : les qualifiés affichés sont provisoires.</b>') + "</p>" +
       '<div class="ad-cups">' + cup(I("trophy", 18) + " Coupe d'Or", bk.or) + cup(I("medal", 18) + " Coupe d'Argent", bk.argent) + "</div>";
 
-    host.querySelector(".ad-cups").addEventListener("click", function (e) {
-      var clear = e.target.closest(".clear");
-      if (clear) {
-        delete Store.get().bracket.winners[clear.dataset.clear];
-        Store.save(true); renderBracket(host); return;
-      }
-      var sl = e.target.closest(".ad-slot");
-      if (!sl || sl.classList.contains("empty")) return;
-      Store.get().bracket.winners[sl.dataset.key] = parseInt(sl.dataset.id, 10);
+    function findTie(key) {
+      var all = bk.or.rounds.concat(bk.argent.rounds);
+      for (var i = 0; i < all.length; i++) for (var j = 0; j < all[i].ties.length; j++) if (all[i].ties[j].key === key) return all[i].ties[j];
+      return null;
+    }
+    var box = host.querySelector(".ad-cups");
+    box.addEventListener("click", function (e) {
+      var clear = e.target.closest(".clear"); if (!clear) return;
+      delete Store.get().bracket.ties[clear.dataset.clear];
+      delete Store.get().bracket.winners[clear.dataset.clear];
       Store.save(true); renderBracket(host);
+    });
+    box.addEventListener("change", function (e) {
+      var el = e.target.closest(".ad-sc"); if (!el) return;
+      var t = findTie(el.dataset.key); if (!t || t.pair[0] == null || t.pair[1] == null) return;
+      var st = Store.get(), ties = st.bracket.ties;
+      /* repart des scores actuels (dans l'ordre de la paire) */
+      var rec = { t: [t.pair[0], t.pair[1]] };
+      ["l1", "l2", "gg"].forEach(function (lg) {
+        var v = t.res[lg];
+        rec[lg] = v ? v.slice() : ["", ""];
+      });
+      /* garde aussi une saisie partielle encore non complète */
+      var old = ties[t.key];
+      if (old && old.t && old.t[0] === t.pair[0] && old.t[1] === t.pair[1]) {
+        ["l1", "l2", "gg"].forEach(function (lg) { if (old[lg]) rec[lg] = [old[lg][0] != null ? old[lg][0] : "", old[lg][1] != null ? old[lg][1] : ""]; });
+      }
+      var v = el.value === "" ? "" : Math.max(0, Math.min(30, parseInt(el.value, 10) || 0));
+      rec[el.dataset.leg][+el.dataset.k] = v;
+      ["l1", "l2", "gg"].forEach(function (lg) { if (rec[lg][0] === "" && rec[lg][1] === "") delete rec[lg]; });
+      ties[t.key] = rec;
+      delete st.bracket.winners[t.key];
+      Store.save(true);
+      var focusKey = el.dataset.key + el.dataset.leg + el.dataset.k;
+      renderBracket(host);
+      /* garde le curseur sur le champ suivant */
+      var list = Array.prototype.slice.call(host.querySelectorAll(".ad-sc"));
+      var idx = list.findIndex(function (x) { return x.dataset.key + x.dataset.leg + x.dataset.k === focusKey; });
+      if (idx >= 0 && list[idx + 1]) list[idx + 1].focus();
     });
   }
 
@@ -415,7 +463,7 @@
       var s = Store.get();
       s.teams = Logic.buildTeams(s.roster);
       s.matches = [];
-      s.bracket.winners = {};
+      s.bracket.winners = {}; s.bracket.ties = {};
       s.meta.drawn = false;
       s.meta.drawnAt = 0;
       Store.save(true);

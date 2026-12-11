@@ -64,7 +64,7 @@
       return { id: i, name: WC.cleanName(t[0]), pe: t[1], on: true, seed: isSeed(t[0]) };
     }));
     return {
-      roster: roster, teams: Logic.buildTeams(roster), matches: [], bracket: { winners: {} },
+      roster: roster, teams: Logic.buildTeams(roster), matches: [], bracket: { winners: {}, ties: {} },
       meta: { updatedAt: 0, name: "Winter Cup", edition: 3, drawn: false, drawnAt: 0 }
     };
   }
@@ -88,6 +88,7 @@
     s.matches = s.matches.filter(Boolean);
     if (!s.bracket) s.bracket = { winners: {} };
     if (!s.bracket.winners) s.bracket.winners = {};
+    if (!s.bracket.ties || typeof s.bracket.ties !== "object") s.bracket.ties = {};
     if (!s.meta) s.meta = { updatedAt: 0, name: "Winter Cup", edition: 3 };
     s.teams.forEach(function (t) { if (t.group === undefined) t.group = null; });
     /* ancienne version (groupes posés à la main, sans tirage) : si aucun

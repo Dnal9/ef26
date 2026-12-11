@@ -10,36 +10,57 @@
   C.loader();
   Store.init();
 
-  function slotHTML(id, seed, winId, decided, byId) {
+  /* étiquette courte : « 1ᵉʳ A » → 1A, « Meilleur 4ᵉ (D) » → 4D★, « 5ᵉ C » → 5C */
+  function shortLab(l) {
+    if (!l) return "";
+    var m = /Meilleur 4ᵉ(?: \((\w)\))?/.exec(l);
+    if (m) return "4" + (m[1] || "") + "★";
+    return l.replace(/ᵉʳ|ᵉ/g, "").replace(/\s+/g, "");
+  }
+  function slotHTML(t, k, byId) {
+    var id = t.pair[k], seed = shortLab(t.seeds[k]);
     if (id == null) {
-      return '<div class="bk-slot empty"><span class="seed">' + (seed || "") +
+      return '<div class="bk-slot empty"><span class="seed" title="' + U.esc(t.seeds[k] || "") + '">' + U.esc(seed || "") +
         '</span><span class="ph">À déterminer</span></div>';
     }
-    var cls = "bk-slot";
-    if (decided) cls += (winId === id ? " win" : " lose");
-    return '<div class="' + cls + '"><span class="seed">' + (seed || "") + "</span>" +
+    var w = t.res.winner, decided = w != null;
+    var cls = "bk-slot" + (decided ? (w === id ? " win" : " lose") : "");
+    var sc = t.res.agg ? t.res.agg[k] : t.res.l1 ? t.res.l1[k] : null;
+    return '<div class="' + cls + '"><span class="seed" title="' + U.esc(t.seeds[k] || "") + '">' + U.esc(seed || "") + "</span>" +
       C.teamBadge(byId[id], { size: "sm" }) +
-      (decided && winId === id ? '<span class="wtag">Qualifié</span>' : "") + "</div>";
+      (sc != null ? '<span class="bk-sc">' + sc + "</span>" : "") + "</div>";
   }
 
-  function tieHTML(t, winners, byId) {
-    var w = winners[t.key];
-    var decided = w != null && ((t.pair[0] != null && w === t.pair[0]) || (t.pair[1] != null && w === t.pair[1]));
+  /* détail des scores sous la confrontation, dans l'ordre haut / bas */
+  function legsHTML(t) {
+    var r = t.res, parts = [];
+    function f(x) { return x[0] + "-" + x[1]; }
+    if (t.single) { if (r.l1) parts.push("Finale " + f(r.l1)); }
+    else {
+      if (r.l1) parts.push("Aller " + f(r.l1));
+      if (r.l2) parts.push("Retour " + f(r.l2));
+    }
+    if (r.gg) parts.push("But en or " + f(r.gg));
+    else if (r.needGG) parts.push("But en or à jouer");
+    return parts.length ? '<div class="bk-legs" title="Scores dans l\'ordre du tableau (équipe du haut – équipe du bas)">' + parts.join(" · ") + "</div>" : "";
+  }
+
+  function tieHTML(t, byId) {
+    var decided = t.res.winner != null;
     return '<div class="bk-tie' + (decided ? " decided" : "") + '" data-tid="' + t.key + '">' +
-      slotHTML(t.pair[0], t.seeds[0], w, decided, byId) +
-      slotHTML(t.pair[1], t.seeds[1], w, decided, byId) + "</div>";
+      slotHTML(t, 0, byId) + slotHTML(t, 1, byId) + legsHTML(t) + "</div>";
   }
 
-  var hadChampion = {};
+  var hadChampion = {}, RESOLVED = {};
 
   function renderCup(cup, bk, s, byId, label) {
-    var W = s.bracket.winners;
+    var W = RESOLVED;
     var grid = U.$("bk-grid-" + cup), svg = U.$("bk-svg-" + cup);
     var champKey = "CHAMP_" + cup;
 
     var html = bk.rounds.map(function (r) {
       return '<div class="bk-col"><div class="bk-col-title">' + r.title + "</div>" +
-        r.ties.map(function (t) { return tieHTML(t, W, byId); }).join("") + "</div>";
+        r.ties.map(function (t) { return tieHTML(t, byId); }).join("") + "</div>";
     }).join("");
     html += '<div class="bk-col"><div class="bk-col-title">Sacre</div>' +
       '<div class="bk-champ' + (bk.champion == null ? " waiting" : "") + '" data-tid="' + champKey + '">' +
@@ -69,7 +90,8 @@
     U.$("prize-or").innerHTML = I("crown", 15) + " " + WC.prizes.or;
     U.$("prize-ar").innerHTML = I("crown", 15) + " " + WC.prizes.argent;
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket);
+    RESOLVED = bk.winners;
     renderCup("or", bk.or, s, byId, "Champion Winter Cup");
     renderCup("ar", bk.argent, s, byId, "Vainqueur Coupe d'Argent");
     var bar = U.$("bk-share");

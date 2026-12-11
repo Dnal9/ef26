@@ -145,3 +145,11 @@
   .pm-table th, .pm-table td{padding:10px 8px}
 }
 .pm-ed .sub.dim{color:var(--dim); font-size:13.5px; margin-top:4px}
+
+/* liste numérotée (procédures) */
+.px-steps{counter-reset:st}
+.px-steps li{padding-left:34px; counter-increment:st}
+.px-steps li::before{content:counter(st); transform:none; top:.1em; left:0; width:24px; height:24px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center; font:700 13px var(--px-cond); color:#1A1405; background:var(--gold)}
+.px-list.sm li{font-size:14.5px}
+.px-card p.sm + .px-list{margin:6px 0 10px}

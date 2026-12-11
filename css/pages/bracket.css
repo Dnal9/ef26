@@ -5,11 +5,11 @@
 /* ---------- SCÈNE ---------- */
 .bk-stage{position:relative; overflow-x:auto; padding:26px 18px 30px;
   -webkit-overflow-scrolling:touch}
-.bk-grid{position:relative; display:flex; min-width:900px; z-index:1}
+.bk-grid{position:relative; display:flex; min-width:1180px; z-index:1}
 .bk-svg{position:absolute; inset:0; z-index:0; pointer-events:none}
 
 /* ---------- COLONNES ---------- */
-.bk-col{flex:1; min-width:200px; display:flex; flex-direction:column;
+.bk-col{flex:1; min-width:228px; display:flex; flex-direction:column;
   justify-content:space-around; gap:18px; padding:34px 20px 0; position:relative}
 .bk-col-title{position:absolute; top:0; left:0; right:0; text-align:center;
   font-family:var(--ff-head); font-weight:600; text-transform:uppercase;
@@ -25,9 +25,12 @@
 .bk-tie.decided{border-color:var(--gold-dp)}
 .bk-slot{display:flex; align-items:center; gap:10px; padding:11px 12px;
   border-bottom:1px solid var(--line); font-size:15px}
-.bk-slot:last-child{border-bottom:none}
-.bk-slot .seed{font-family:var(--ff-head); font-size:11px; color:var(--muted);
-  min-width:18px; text-align:center}
+.bk-slot:last-child, .bk-slot:nth-child(2){border-bottom:none}
+.bk-slot .seed{font-family:var(--ff-head); font-size:10.5px; color:var(--muted);
+  min-width:26px; text-align:center; line-height:1.15; white-space:nowrap}
+.bk-sc{margin-left:auto; min-width:26px; text-align:center; font:700 17px var(--ff-head); color:var(--bone)}
+.bk-slot.win .bk-sc{color:var(--gold)}
+.bk-legs{padding:6px 12px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); background:rgba(0,0,0,.12); line-height:1.4}
 .bk-slot .tb{flex:1; min-width:0}
 .bk-slot.win{background:linear-gradient(90deg,#1e3117,#17291b)}
 .bk-slot.win .tb-name{color:var(--gold); font-weight:600}
@@ -66,8 +69,8 @@
 
 @media (max-width:640px){
   .bk-stage{padding:20px 10px 24px}
-  .bk-grid{min-width:820px}
-  .bk-col{min-width:180px; padding:30px 14px 0}
+  .bk-grid{min-width:1080px}
+  .bk-col{min-width:210px; padding:30px 12px 0}
 }
 
 /* --- refresh app --- */
@@ -79,7 +82,7 @@
 .bk-link.won{stroke:var(--gold)}
 
 /* ---------- WINTER CUP : Coupe d'Argent (teinte glace/argent) ---------- */
-.bk-silver .bk-grid{min-width:720px}
+.bk-silver .bk-grid{min-width:950px}
 .bk-silver .bk-col-title b{color:var(--z-mid)}
 .bk-silver .bk-champ .lab{color:var(--z-mid)}
 

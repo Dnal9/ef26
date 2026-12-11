@@ -116,16 +116,17 @@
 
   function viewBracket(s) {
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
-    var W = s.bracket.winners;
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket);
     function nm(id) { return id == null ? "—" : esc(byId[id].name); }
     function tie(t) {
-      var w = W[t.key];
-      function line(id, seed) {
-        var win = w === id && id != null;
-        return '<div class="xb-slot' + (win ? " w" : "") + '"><span class="xb-seed">' + (seed || "") + '</span>' + nm(id) + '</div>';
+      var w = t.res.winner;
+      function line(k) {
+        var id = t.pair[k], win = w === id && id != null;
+        var sc = t.res.agg ? t.res.agg[k] : t.res.l1 ? t.res.l1[k] : null;
+        return '<div class="xb-slot' + (win ? " w" : "") + '"><span class="xb-seed">' + esc(t.seeds[k] || "") + '</span>' + nm(id) +
+          (sc != null ? '<b style="margin-left:auto;padding-left:8px">' + sc + (t.res.gg && k === 0 ? "" : "") + '</b>' : "") + '</div>';
       }
-      return '<div class="xb-tie">' + line(t.pair[0], t.seeds[0]) + line(t.pair[1], t.seeds[1]) + '</div>';
+      return '<div class="xb-tie">' + line(0) + line(1) + '</div>';
     }
     function cup(title, b, icon) {
       return '<div class="xg-h" style="margin:6px 0 8px">' + title + '</div><div class="xb-grid">' +

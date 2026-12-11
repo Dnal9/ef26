@@ -186,50 +186,128 @@
   /* zone d'une équipe : "or" | "argent" | "out" */
   function zoneOf(q, id) { return q.status[id] || "out"; }
 
-  /* ---------- tableaux finaux (structure générique) ----------
-     rounds : [{ title, ties:[{key, pair:[id|null,id|null], seeds:[..]}] }]
-     Le vainqueur du match i va au match floor(i/2) du tour suivant.   */
-  function buildBracket(seeds, firstPairs, prefix, titles, winners) {
-    function w(key, pair) {
-      var v = winners[key];
-      if (v == null) return null;
-      return ((pair[0] != null && v === pair[0]) || (pair[1] != null && v === pair[1])) ? v : null;
+  /* ---------- 1ᵉʳ tour des coupes (tableau fixe, façon Euro / CAN) ----------
+     Coupe d'Or, 8ᵉˢ (haut puis bas du tableau) :
+       1A–3D · 2B–2E · 1C–3A · 1E–meilleur 4ᵉ · 1B–3E · 2D–3C · 1D–3B · 2A–2C
+       (si le meilleur 4ᵉ vient du groupe E : 1E–3B et 1D–meilleur 4ᵉ)
+     Coupe d'Argent, quarts : chaque 4ᵉ contre un 5ᵉ (meilleur 4ᵉ contre le
+       moins bon 5ᵉ, etc.), jamais deux équipes du même groupe.
+     Renvoie pour chaque coupe des paires [id, id] et leurs étiquettes.  */
+  var OR_SLOTS = [["1A", "3D"], ["2B", "2E"], ["1C", "3A"], ["1E", "4*"], ["1B", "3E"], ["2D", "3C"], ["1D", "3B"], ["2A", "2C"]];
+  function slotLabel(code, best4) {
+    if (code === "4*") return "Meilleur 4ᵉ" + (best4 ? " (" + best4.group + ")" : "");
+    return (code.charAt(0) === "1" ? "1ᵉʳ " : code.charAt(0) + "ᵉ ") + code.charAt(1);
+  }
+  function firstRounds(q) {
+    var best4 = q.fourths[0] || null;
+    var slots = OR_SLOTS.map(function (p) { return p.slice(); });
+    if (best4 && best4.group === "E") { slots[3] = ["1E", "3B"]; slots[6] = ["1D", "4*"]; }
+    function idOf(code) {
+      if (code === "4*") return best4 ? best4.id : null;
+      var row = (q.groups[code.charAt(1)] || [])[+code.charAt(0) - 1];
+      return row ? row.id : null;
+    }
+    var or = slots.map(function (p) { return [idOf(p[0]), idOf(p[1])]; });
+    var orLab = slots.map(function (p) { return [slotLabel(p[0], best4), slotLabel(p[1], best4)]; });
+
+    var F = q.fourths.slice(1, 5), V = q.fifths.slice(0, 4);
+    var ar = [], arLab = [];
+    if (F.length === 4 && V.length === 4) {
+      var opp = [V[3], V[2], V[1], V[0]];
+      for (var i = 0; i < 4; i++) {
+        if (opp[i].group === F[i].group) {
+          var j = i < 3 ? i + 1 : i - 1;
+          if (opp[j].group !== F[i].group && opp[i].group !== F[j].group) { var tmp = opp[i]; opp[i] = opp[j]; opp[j] = tmp; }
+        }
+      }
+      [0, 3, 1, 2].forEach(function (k) {
+        ar.push([F[k].id, opp[k].id]);
+        arLab.push(["4ᵉ " + F[k].group, "5ᵉ " + opp[k].group]);
+      });
+    } else {
+      for (var k = 0; k < 4; k++) { ar.push([null, null]); arLab.push(["4ᵉ", "5ᵉ"]); }
+    }
+    return { or: or, orLab: orLab, argent: ar, arLab: arLab };
+  }
+
+  /* ---------- résultat d'une confrontation ----------
+     rec = { t:[id1,id2], l1:[b1,b2], l2:[b1,b2], gg:[b1,b2] } (buts dans l'ordre de t)
+     Aller-retour : cumul des deux matchs ; égalité → 3ᵉ match au but en or (gg).
+     Match unique (finales) : l1 seul ; nul → but en or (gg).            */
+  function full(x) { return x && x[0] != null && x[1] != null && x[0] !== "" && x[1] !== ""; }
+  function tieResult(pair, rec, single) {
+    var out = { l1: null, l2: null, gg: null, agg: null, winner: null, needGG: false, started: false };
+    if (pair[0] == null || pair[1] == null || !rec || !rec.t) return out;
+    var flip;
+    if (rec.t[0] === pair[0] && rec.t[1] === pair[1]) flip = false;
+    else if (rec.t[0] === pair[1] && rec.t[1] === pair[0]) flip = true;
+    else return out;
+    function norm(x) { return full(x) ? (flip ? [+x[1], +x[0]] : [+x[0], +x[1]]) : null; }
+    out.l1 = norm(rec.l1); out.l2 = single ? null : norm(rec.l2); out.gg = norm(rec.gg);
+    out.started = !!(out.l1 || out.l2);
+    var agg = null;
+    if (single) { if (out.l1) agg = out.l1.slice(); }
+    else if (out.l1 && out.l2) agg = [out.l1[0] + out.l2[0], out.l1[1] + out.l2[1]];
+    out.agg = agg;
+    if (!agg) return out;
+    if (agg[0] !== agg[1]) out.winner = agg[0] > agg[1] ? pair[0] : pair[1];
+    else {
+      out.needGG = true;
+      if (out.gg && out.gg[0] !== out.gg[1]) out.winner = out.gg[0] > out.gg[1] ? pair[0] : pair[1];
+    }
+    return out;
+  }
+
+  /* ---------- tableaux finaux ----------
+     rounds : [{ title, single, ties:[{key, pair, seeds (étiquettes), host, res}] }]
+     host = équipe la mieux classée en groupe (reçoit au retour).
+     Le vainqueur du match i va au match floor(i/2) du tour suivant.
+     bracket : { ties:{key:rec}, winners:{key:id} } (winners = ancien format,
+     ou carte de vainqueurs pour les simulations).                       */
+  function buildBracket(firstPairs, labels, prefix, titles, bracket, rankList, resolved) {
+    var recs = bracket.ties || {}, legacy = bracket.winners || {};
+    var rank = {}; rankList.forEach(function (id, i) { rank[id] = i; });
+    var nR = titles.length;
+    function make(key, pair, seeds, r) {
+      var single = r === nR;
+      var res = tieResult(pair, recs[key], single);
+      var w = res.winner;
+      if (w == null && legacy[key] != null && (legacy[key] === pair[0] || legacy[key] === pair[1]) && pair[0] != null && pair[1] != null) w = legacy[key];
+      res.winner = w;
+      if (w != null) resolved[key] = w;
+      var host = null;
+      if (pair[0] != null && pair[1] != null) host = (rank[pair[0]] != null ? rank[pair[0]] : 99) <= (rank[pair[1]] != null ? rank[pair[1]] : 99) ? pair[0] : pair[1];
+      return { key: key, pair: pair, seeds: seeds, single: single, host: host, res: res };
     }
     var rounds = [];
-    var ties = firstPairs.map(function (p, i) {
-      return { key: prefix + "1_" + (i + 1), pair: [seeds[p[0] - 1] != null ? seeds[p[0] - 1] : null,
-               seeds[p[1] - 1] != null ? seeds[p[1] - 1] : null], seeds: [p[0], p[1]] };
-    });
-    rounds.push({ title: titles[0], ties: ties });
+    var ties = firstPairs.map(function (p, i) { return make(prefix + "1_" + (i + 1), p, labels[i], 1); });
+    rounds.push({ title: titles[0], single: nR === 1, ties: ties });
     var r = 1;
     while (ties.length > 1) {
       var next = [];
       for (var i = 0; i < ties.length; i += 2) {
-        next.push({
-          key: prefix + (r + 1) + "_" + (i / 2 + 1),
-          pair: [w(ties[i].key, ties[i].pair), w(ties[i + 1].key, ties[i + 1].pair)],
-          seeds: ["", ""]
-        });
+        next.push(make(prefix + (r + 1) + "_" + (i / 2 + 1), [ties[i].res.winner, ties[i + 1].res.winner], ["", ""], r + 1));
       }
       ties = next; r++;
-      rounds.push({ title: titles[r - 1], ties: ties });
+      rounds.push({ title: titles[r - 1], single: r === nR, ties: ties });
     }
     var fin = ties[0];
-    return { rounds: rounds, champion: w(fin.key, fin.pair), finalKey: fin.key };
+    return { rounds: rounds, champion: fin.res.winner, finalKey: fin.key };
   }
 
-  /* 8ᵉˢ : 1v16 · 8v9 · 4v13 · 5v12 · 2v15 · 7v10 · 3v14 · 6v11
-     → 1 et 2 ne peuvent se croiser qu'en finale.                      */
-  var OR_PAIRS = [[1, 16], [8, 9], [4, 13], [5, 12], [2, 15], [7, 10], [3, 14], [6, 11]];
-  var AR_PAIRS = [[1, 8], [4, 5], [2, 7], [3, 6]];
+  var OR_TITLES = ["8ᵉˢ de finale", "Quarts", "Demi-finales", "Finale"];
+  var AR_TITLES = ["Quarts", "Demi-finales", "Finale"];
 
-  function brackets(teams, matches, winners) {
-    winners = winners || {};
+  /* bracket : s.bracket ({ties, winners}) ou simple carte {clé: vainqueur} */
+  function brackets(teams, matches, bracket) {
+    bracket = bracket || {};
+    if (!bracket.ties && !bracket.winners) bracket = { winners: bracket };
     var q = qualification(teams, matches);
+    var fr = firstRounds(q), resolved = {};
     return {
-      q: q,
-      or: buildBracket(q.or, OR_PAIRS, "O", ["8ᵉˢ de finale", "Quarts", "Demi-finales", "Finale"], winners),
-      argent: buildBracket(q.argent, AR_PAIRS, "A", ["Quarts", "Demi-finales", "Finale"], winners)
+      q: q, winners: resolved,
+      or: buildBracket(fr.or, fr.orLab, "O", OR_TITLES, bracket, q.or, resolved),
+      argent: buildBracket(fr.argent, fr.arLab, "A", AR_TITLES, bracket, q.argent, resolved)
     };
   }
 
@@ -323,8 +401,8 @@
       if (a == null) return b; if (b == null) return a;
       return Math.random() < str[a] / (str[a] + str[b]) ? a : b;
     }
-    function playCup(seeds, pairs, prefix) {
-      var cur = pairs.map(function (p) { return [seeds[p[0] - 1], seeds[p[1] - 1]]; });
+    function playCup(pairs, prefix) {
+      var cur = pairs.map(function (p) { return p.slice(); });
       var r = 1;
       while (true) {
         var w = cur.map(function (pair, i) {
@@ -353,7 +431,8 @@
       }
       var q = qualification(teams, sim);
       q.or.forEach(function (id) { orQ[id]++; });
-      var co = playCup(q.or, OR_PAIRS, "O"), ca = playCup(q.argent, AR_PAIRS, "A");
+      var fr = firstRounds(q);
+      var co = playCup(fr.or, "O"), ca = playCup(fr.argent, "A");
       if (co != null) orW[co]++;
       if (ca != null) arW[ca]++;
     }
@@ -388,10 +467,10 @@
       if (Math.abs(r - 0.5) < 0.03) ga = gh;                      // trop serré : nul
       return { id: m.id, journee: m.journee, group: m.group, homeId: m.homeId, awayId: m.awayId, scoreHome: gh, scoreAway: ga, status: "termine", projected: true };
     });
-    var q = qualification(teams, sim);
-    function play(seeds, pairs, prefix, titles) {
-      var cur = pairs.map(function (p) { return [seeds[p[0] - 1], seeds[p[1] - 1]]; });
-      var path = {}, r = 1, ids = seeds.filter(function (x) { return x != null; });
+    var q = qualification(teams, sim), fr = firstRounds(q);
+    function play(pairs, prefix, titles) {
+      var cur = pairs.map(function (p) { return p.slice(); });
+      var path = {}, r = 1, ids = [].concat.apply([], pairs).filter(function (x) { return x != null; });
       ids.forEach(function (id) { path[id] = []; });
       while (true) {
         var w = cur.map(function (pair, i) {
@@ -412,8 +491,8 @@
     }
     return {
       q: q, matches: sim,
-      or: play(q.or, OR_PAIRS, "O", ["8ᵉ", "Quart", "Demi", "Finale"]),
-      argent: play(q.argent, AR_PAIRS, "A", ["Quart", "Demi", "Finale"])
+      or: play(fr.or, "O", ["8ᵉ", "Quart", "Demi", "Finale"]),
+      argent: play(fr.argent, "A", ["Quart", "Demi", "Finale"])
     };
   }
 
@@ -438,7 +517,7 @@
     generateCalendar: generateCalendar,
     computeTable: computeTable, sortTable: sortTable,
     groupTables: groupTables, qualification: qualification, zoneOf: zoneOf,
-    brackets: brackets, summary: summary, qualificationOdds: qualificationOdds, titleOdds: titleOdds, projectTournament: projectTournament,
+    brackets: brackets, firstRounds: firstRounds, tieResult: tieResult, summary: summary, qualificationOdds: qualificationOdds, titleOdds: titleOdds, projectTournament: projectTournament,
     nextMatch: nextMatch, lastResult: lastResult, teamMatches: teamMatches
   };
 })();

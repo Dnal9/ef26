@@ -16,7 +16,7 @@
     var done = s.matches.length && s.matches.every(function (m) { return m.status === "termine"; });
     if (!Logic.isDrawn(s) || !done) return { stages: out, final: false };
     var byId = {}; s.teams.forEach(function (t) { byId[t.id] = t; });
-    var bk = Logic.brackets(s.teams, s.matches, s.bracket.winners);
+    var bk = Logic.brackets(s.teams, s.matches, s.bracket);
     function put(id, stage, pts) {
       if (id == null) return;
       var k = WC.normName(byId[id].name), cur = out[k];

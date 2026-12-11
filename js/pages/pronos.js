@@ -84,26 +84,27 @@
   function fcOf(stages, t) { return stages ? stages[WC.normName(t.name)] : null; }
   function groupsDone(s) { return s.matches.length > 0 && s.matches.every(function (m) { return m.status === "termine"; }); }
   function argentLocked(s) {
-    var w = s.bracket.winners || {};
-    return Date.now() > deadlineOf(s, "R1") || Object.keys(w).some(function (k) { return k.charAt(0) === "A" && w[k] != null; });
+    var c = cupsOf(s);
+    return Date.now() > deadlineOf(s, "R1") || !!(c && c.argent.rounds[0].ties.some(function (t) { return t.res.started; }));
   }
   function aiTeam(s, cup) {
     var ai = WC.aiPicks && WC.aiPicks[cup]; if (!ai) return null;
     var k = WC.normName(ai.team);
     return s.teams.filter(function (t) { return WC.normName(t.name) === k; })[0] || null;
   }
-  function cupsOf(s) { try { return Logic.brackets(s.teams, s.matches, s.bracket.winners); } catch (e) { return null; } }
+  function cupsOf(s) { try { return Logic.brackets(s.teams, s.matches, s.bracket); } catch (e) { return null; } }
 
   /* chances de titre recalculées quand un score ou un vainqueur change */
   function ensureOdds(s, stages) {
     if (!s.matches.length) { odds = null; return; }
-    var key = JSON.stringify([s.matches.map(function (m) { return m.status === "termine" ? m.scoreHome + "-" + m.scoreAway : ""; }), s.bracket.winners, !!archive]);
+    var key = JSON.stringify([s.matches.map(function (m) { return m.status === "termine" ? m.scoreHome + "-" + m.scoreAway : ""; }), s.bracket.ties, s.bracket.winners, !!archive]);
     if (key === oddsKey || oddsBusy) return;
     oddsBusy = true;
     setTimeout(function () {
       var bonus = {};
       s.teams.forEach(function (t) { var f = fcOf(stages, t); bonus[t.id] = f ? HIST_BONUS[f.stage] || 0 : 0; });
-      odds = Logic.titleOdds(s.teams, s.matches, s.bracket.winners, { runs: 1200, bonus: bonus });
+      var RW = Logic.brackets(s.teams, s.matches, s.bracket).winners;
+      odds = Logic.titleOdds(s.teams, s.matches, RW, { runs: 1200, bonus: bonus });
       /* évolution du favori : l'état du tournoi après chaque journée complète */
       evo = [];
       for (var k = 0; k <= 5; k++) {
@@ -112,7 +113,7 @@
         var ms = s.matches.map(function (m) { return m.journee <= k ? m : { id: m.id, journee: m.journee, group: m.group, homeId: m.homeId, awayId: m.awayId, scoreHome: null, scoreAway: null, status: "a_venir" }; });
         var current = !s.matches.some(function (m) { return m.journee > k && m.status === "termine"; });
         var o = current ? odds : Logic.titleOdds(s.teams, ms, {}, { runs: 600, bonus: bonus });
-        var pj = Logic.projectTournament(s.teams, ms, current ? s.bracket.winners : {}, { bonus: bonus });
+        var pj = Logic.projectTournament(s.teams, ms, current ? RW : {}, { bonus: bonus });
         var top = function (cup) { var id = pj[cup].winner; return { id: id, p: id != null ? o[id][cup] : null }; };
         evo.push({ label: k === 0 ? "Avant J1" : "Après J" + k, or: top("or"), argent: top("argent") });
       }
@@ -219,7 +220,7 @@
 
   function liveBlock(s, cup, byId) {
     if (!s.matches.length) return "";
-    var proj = Logic.projectTournament(s.teams, s.matches, s.bracket.winners, { bonus: histBonus || {} });
+    var proj = Logic.projectTournament(s.teams, s.matches, Logic.brackets(s.teams, s.matches, s.bracket).winners, { bonus: histBonus || {} });
     var res = proj[cup], t = res.winner != null ? byId[res.winner] : null;
     if (!t) return "";
     var played = s.matches.filter(function (m) { return m.status === "termine"; }).length;
